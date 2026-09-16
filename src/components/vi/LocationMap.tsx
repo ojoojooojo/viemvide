@@ -59,6 +59,12 @@ export default function LocationMap({
       });
     }
 
+    if (interactive) {
+      L.control
+        .zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" })
+        .addTo(map);
+    }
+
     mapRef.current = map;
 
     return () => {
