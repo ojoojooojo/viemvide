@@ -7,6 +7,7 @@ import {
   Signpost,
   Dog,
   CircleHelp,
+  Armchair,
   type LucideIcon,
 } from "lucide-react";
 
@@ -19,15 +20,20 @@ export type Category = {
 };
 
 export const CATEGORIES: readonly Category[] = [
-  { id: "iluminacao", label: "Iluminação pública", icon: Lightbulb },
-  { id: "residuos", label: "Lixo e resíduos", icon: Trash2 },
-  { id: "arvores", label: "Árvores e vegetação", icon: TreeDeciduous },
-  { id: "pavimento", label: "Pavimento e calçada", icon: Construction },
-  { id: "agua", label: "Água e saneamento", icon: Droplets },
-  { id: "sinalizacao", label: "Sinalização", icon: Signpost },
+  { id: "higiene-residuos", label: "Higiene e resíduos", icon: Trash2 },
+  { id: "ruas-passeios", label: "Ruas, passeios e pavimentos", icon: Construction },
+  { id: "iluminacao", label: "Iluminação", icon: Lightbulb },
+  { id: "espacos-verdes", label: "Espaços verdes", icon: TreeDeciduous },
+  { id: "equipamentos", label: "Equipamentos públicos", icon: Armchair },
+  { id: "agua-saneamento", label: "Água e saneamento", icon: Droplets },
+  { id: "estacionamento-sinalizacao", label: "Estacionamento e sinalização", icon: Signpost },
   { id: "animais", label: "Animais", icon: Dog },
-  { id: "outro", label: "Outro problema", icon: CircleHelp },
+  { id: "outro", label: "Outro", icon: CircleHelp },
 ];
+
+export function categoryLabel(id: string | undefined) {
+  return CATEGORIES.find((category) => category.id === id)?.label;
+}
 
 export function CategoryPicker({
   value,
