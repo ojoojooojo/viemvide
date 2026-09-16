@@ -30,6 +30,7 @@ const submitSchema = z.object({
     .default([]),
   participantName: z.string().trim().max(120).optional(),
   participantEmail: z.string().trim().email().max(200).optional(),
+  turnstileToken: z.string().max(5000).optional(),
 });
 
 export type SubmitOccurrenceResult = {
@@ -56,6 +57,10 @@ export const submitOccurrence = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveParishFromCoords } = await import("@/lib/parish.server");
     const { MEDIA_BUCKET } = await import("@/lib/media.functions");
+    const { verifyTurnstile } = await import("@/lib/turnstile.server");
+
+    // 0. Verificação anti-spam (activa quando as chaves estiverem configuradas)
+    await verifyTurnstile(data.turnstileToken);
 
     // 1. Freguesia determinada novamente no servidor
     const parishResult = await resolveParishFromCoords(
