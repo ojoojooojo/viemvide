@@ -74,6 +74,13 @@ export type Database = {
             referencedRelation: "occurrences"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "media_occurrence_id_fkey"
+            columns: ["occurrence_id"]
+            isOneToOne: false
+            referencedRelation: "occurrences_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       occurrence_authorities: {
@@ -114,6 +121,13 @@ export type Database = {
             columns: ["occurrence_id"]
             isOneToOne: false
             referencedRelation: "occurrences"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "occurrence_authorities_occurrence_id_fkey"
+            columns: ["occurrence_id"]
+            isOneToOne: false
+            referencedRelation: "occurrences_public"
             referencedColumns: ["id"]
           },
         ]
@@ -189,7 +203,39 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      occurrences_public: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          latitude: number | null
+          longitude: number | null
+          parish: string | null
+          public_id: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          parish?: string | null
+          public_id?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          latitude?: number | null
+          longitude?: number | null
+          parish?: string | null
+          public_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
