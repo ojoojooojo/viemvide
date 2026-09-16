@@ -7,10 +7,10 @@ import { cn } from "@/lib/utils";
 
 type BaseProps = {
   label: string;
-  help?: string;
-  error?: string;
-  optional?: boolean;
-  className?: string;
+  help?: string | undefined;
+  error?: string | undefined;
+  optional?: boolean | undefined;
+  className?: string | undefined;
 };
 
 function FieldFrame({
