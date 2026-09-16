@@ -319,7 +319,9 @@ function OcorrenciaPage() {
             <ActionButton
               variant="primary"
               onClick={() => void runAction("informacao")}
-              disabled={busy !== null || uploading}
+              disabled={
+                busy !== null || uploading || (note.trim() === "" && files.length === 0)
+              }
             >
               {busy === "informacao" ? (
                 <>
