@@ -39,7 +39,7 @@ export default function LocationMap({
     const map = L.map(containerRef.current, {
       center: [start.latitude, start.longitude],
       zoom: value ? 17 : 14,
-      zoomControl: interactive,
+      zoomControl: false,
       dragging: interactive,
       scrollWheelZoom: false,
       attributionControl: true,
