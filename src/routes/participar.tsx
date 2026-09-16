@@ -241,6 +241,63 @@ function ParticiparPage() {
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   };
 
+  if (result) {
+    return (
+      <PageShell title="Ocorrência enviada" back={{ to: "/", label: "Início" }}>
+        <StepCard
+          title="A sua ocorrência foi registada"
+          help="A ocorrência foi enviada directamente à entidade destinatária."
+        >
+          <p className="text-sm text-muted-foreground">Identificador da ocorrência</p>
+          <p className="font-display text-4xl font-extrabold tracking-tight">
+            {result.publicId}
+          </p>
+
+          <SummaryList
+            items={[
+              { label: "Freguesia", value: result.parish },
+              { label: "Categoria", value: categoryLabel(category) ?? "—" },
+              {
+                label: "Entidade destinatária",
+                value: result.authorities.join(", ") || "—",
+              },
+            ]}
+          />
+
+          {result.emailSent ? (
+            <StatusMessage tone="sucesso" title="Comunicação enviada">
+              A ocorrência foi enviada directamente à entidade destinatária.
+            </StatusMessage>
+          ) : (
+            <StatusMessage tone="aviso" title="Comunicação por enviar">
+              A ocorrência ficou registada com o identificador {result.publicId}. A comunicação
+              à entidade destinatária será enviada assim que o email da Vi estiver activo.
+            </StatusMessage>
+          )}
+
+          {wantsFollowUp && email ? (
+            <StatusMessage tone="info" title="Pode acompanhar esta ocorrência">
+              Guardámos o seu contacto apenas para esta ocorrência. Pode acompanhá-la através da
+              ligação privada abaixo — não é publicada no mapa.
+            </StatusMessage>
+          ) : null}
+
+          {wantsFollowUp && email ? (
+            <ActionButton asChild variant="primary">
+              <Link to="/ocorrencia/$token" params={{ token: result.followUpToken }}>
+                Acompanhar a ocorrência
+              </Link>
+            </ActionButton>
+          ) : null}
+
+          <ActionButton asChild variant="secondary">
+            <Link to="/">Voltar ao início</Link>
+          </ActionButton>
+        </StepCard>
+      </PageShell>
+    );
+  }
+
   return (
     <PageShell title="Participar" back={{ to: "/", label: "Início" }}>
       <StepProgress steps={STEPS} current={step} />
