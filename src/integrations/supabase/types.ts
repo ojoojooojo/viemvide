@@ -14,6 +14,155 @@ export type Database = {
   }
   public: {
     Tables: {
+      authorities: {
+        Row: {
+          active: boolean
+          categories: string[]
+          created_at: string
+          email: string
+          id: string
+          name: string
+          parishes: string[]
+        }
+        Insert: {
+          active?: boolean
+          categories?: string[]
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          parishes?: string[]
+        }
+        Update: {
+          active?: boolean
+          categories?: string[]
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          parishes?: string[]
+        }
+        Relationships: []
+      }
+      media: {
+        Row: {
+          created_at: string
+          id: string
+          occurrence_id: string
+          storage_path: string
+          type: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          occurrence_id: string
+          storage_path: string
+          type: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          occurrence_id?: string
+          storage_path?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_occurrence_id_fkey"
+            columns: ["occurrence_id"]
+            isOneToOne: false
+            referencedRelation: "occurrences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      occurrence_authorities: {
+        Row: {
+          authority_id: string
+          last_error: string | null
+          message_copy: string | null
+          occurrence_id: string
+          sent_at: string | null
+          status: string
+        }
+        Insert: {
+          authority_id: string
+          last_error?: string | null
+          message_copy?: string | null
+          occurrence_id: string
+          sent_at?: string | null
+          status?: string
+        }
+        Update: {
+          authority_id?: string
+          last_error?: string | null
+          message_copy?: string | null
+          occurrence_id?: string
+          sent_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "occurrence_authorities_authority_id_fkey"
+            columns: ["authority_id"]
+            isOneToOne: false
+            referencedRelation: "authorities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "occurrence_authorities_occurrence_id_fkey"
+            columns: ["occurrence_id"]
+            isOneToOne: false
+            referencedRelation: "occurrences"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      occurrences: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          follow_up_token: string
+          id: string
+          latitude: number
+          longitude: number
+          parish: string
+          participant_email: string | null
+          participant_name: string | null
+          public_id: string
+          public_visible: boolean
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          follow_up_token: string
+          id?: string
+          latitude: number
+          longitude: number
+          parish: string
+          participant_email?: string | null
+          participant_name?: string | null
+          public_id?: string
+          public_visible?: boolean
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          follow_up_token?: string
+          id?: string
+          latitude?: number
+          longitude?: number
+          parish?: string
+          participant_email?: string | null
+          participant_name?: string | null
+          public_id?: string
+          public_visible?: boolean
+        }
+        Relationships: []
+      }
       parishes: {
         Row: {
           created_at: string

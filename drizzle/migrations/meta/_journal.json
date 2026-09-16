@@ -8,6 +8,13 @@
       "when": 1789518605400,
       "tag": "0000_create_parishes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789518985036,
+      "tag": "0001_create_occurrences_and_authorities",
+      "breakpoints": true
     }
   ]
 }

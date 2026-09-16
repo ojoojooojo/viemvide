@@ -20,6 +20,10 @@ import {
   MEDIA_BUCKET,
   createMediaUploadUrl,
 } from "@/lib/media.functions";
+import {
+  submitOccurrence,
+  type SubmitOccurrenceResult,
+} from "@/lib/occurrences.functions";
 import type { LatLng } from "@/components/vi/LocationMap";
 
 const LocationMap = lazy(() => import("@/components/vi/LocationMap"));
@@ -90,9 +94,43 @@ function ParticiparPage() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
+  const [result, setResult] = useState<SubmitOccurrenceResult | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const checkParish = useServerFn(resolveParish);
   const requestUploadUrl = useServerFn(createMediaUploadUrl);
+  const sendOccurrence = useServerFn(submitOccurrence);
+
+  const handleSubmit = async () => {
+    if (!coords || !category) return;
+    setSubmitting(true);
+    setSubmitError(undefined);
+    try {
+      const response = await sendOccurrence({
+        data: {
+          draftId,
+          category,
+          description: description.trim(),
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          media: files.map((file) => ({ path: file.path, type: file.type })),
+          ...(wantsFollowUp && name.trim() ? { participantName: name.trim() } : {}),
+          ...(wantsFollowUp && email.trim() ? { participantEmail: email.trim() } : {}),
+        },
+      });
+      setResult(response);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível enviar a ocorrência. Tente novamente.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     if (!("geolocation" in navigator)) {
@@ -202,6 +240,63 @@ function ParticiparPage() {
     setEmailError(undefined);
     setStep((current) => Math.min(current + 1, STEPS.length - 1));
   };
+
+  if (result) {
+    return (
+      <PageShell title="Ocorrência enviada" back={{ to: "/", label: "Início" }}>
+        <StepCard
+          title="A sua ocorrência foi registada"
+          help="A ocorrência foi enviada directamente à entidade destinatária."
+        >
+          <p className="text-sm text-muted-foreground">Identificador da ocorrência</p>
+          <p className="font-display text-4xl font-extrabold tracking-tight">
+            {result.publicId}
+          </p>
+
+          <SummaryList
+            items={[
+              { label: "Freguesia", value: result.parish },
+              { label: "Categoria", value: categoryLabel(category) ?? "—" },
+              {
+                label: "Entidade destinatária",
+                value: result.authorities.join(", ") || "—",
+              },
+            ]}
+          />
+
+          {result.emailSent ? (
+            <StatusMessage tone="sucesso" title="Comunicação enviada">
+              A ocorrência foi enviada directamente à entidade destinatária.
+            </StatusMessage>
+          ) : (
+            <StatusMessage tone="aviso" title="Comunicação por enviar">
+              A ocorrência ficou registada com o identificador {result.publicId}. A comunicação
+              à entidade destinatária será enviada assim que o email da Vi estiver activo.
+            </StatusMessage>
+          )}
+
+          {wantsFollowUp && email ? (
+            <StatusMessage tone="info" title="Pode acompanhar esta ocorrência">
+              Guardámos o seu contacto apenas para esta ocorrência. Pode acompanhá-la através da
+              ligação privada abaixo — não é publicada no mapa.
+            </StatusMessage>
+          ) : null}
+
+          {wantsFollowUp && email ? (
+            <ActionButton asChild variant="primary">
+              <Link to="/ocorrencia/$token" params={{ token: result.followUpToken }}>
+                Acompanhar a ocorrência
+              </Link>
+            </ActionButton>
+          ) : null}
+
+          <ActionButton asChild variant="secondary">
+            <Link to="/">Voltar ao início</Link>
+          </ActionButton>
+        </StepCard>
+      </PageShell>
+    );
+  }
 
   return (
     <PageShell title="Participar" back={{ to: "/", label: "Início" }}>
@@ -463,17 +558,25 @@ function ParticiparPage() {
                 },
               ]}
             />
-            <StatusMessage tone="aviso" title="Envio ainda não disponível">
-              O envio à entidade destinatária será activado na fase seguinte.
-            </StatusMessage>
+            {submitError ? (
+              <StatusMessage tone="erro" title="Não foi possível enviar">
+                {submitError}
+              </StatusMessage>
+            ) : null}
           </StepCard>
         ) : null}
       </div>
 
       <div className="mt-6 space-y-3">
         {isLast ? (
-          <ActionButton variant="accent" disabled>
-            Enviar ocorrência
+          <ActionButton variant="accent" onClick={() => void handleSubmit()} disabled={submitting}>
+            {submitting ? (
+              <>
+                <Loader2 aria-hidden="true" className="animate-spin" /> A enviar…
+              </>
+            ) : (
+              "Enviar ocorrência"
+            )}
           </ActionButton>
         ) : (
           <ActionButton variant="accent" onClick={goNext} disabled={!canContinue}>
