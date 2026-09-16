@@ -463,17 +463,25 @@ function ParticiparPage() {
                 },
               ]}
             />
-            <StatusMessage tone="aviso" title="Envio ainda não disponível">
-              O envio à entidade destinatária será activado na fase seguinte.
-            </StatusMessage>
+            {submitError ? (
+              <StatusMessage tone="erro" title="Não foi possível enviar">
+                {submitError}
+              </StatusMessage>
+            ) : null}
           </StepCard>
         ) : null}
       </div>
 
       <div className="mt-6 space-y-3">
         {isLast ? (
-          <ActionButton variant="accent" disabled>
-            Enviar ocorrência
+          <ActionButton variant="accent" onClick={() => void handleSubmit()} disabled={submitting}>
+            {submitting ? (
+              <>
+                <Loader2 aria-hidden="true" className="animate-spin" /> A enviar…
+              </>
+            ) : (
+              "Enviar ocorrência"
+            )}
           </ActionButton>
         ) : (
           <ActionButton variant="accent" onClick={goNext} disabled={!canContinue}>
