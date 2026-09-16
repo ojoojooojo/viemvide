@@ -24,6 +24,7 @@ import {
   submitOccurrence,
   type SubmitOccurrenceResult,
 } from "@/lib/occurrences.functions";
+import { Turnstile } from "@/components/vi/Turnstile";
 import type { LatLng } from "@/components/vi/LocationMap";
 
 const LocationMap = lazy(() => import("@/components/vi/LocationMap"));
@@ -94,6 +95,7 @@ function ParticiparPage() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
 
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
   const [result, setResult] = useState<SubmitOccurrenceResult | null>(null);
