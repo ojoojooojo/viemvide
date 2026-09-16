@@ -34,9 +34,9 @@ export function CategoryPicker({
   onChange,
   legend = "Que tipo de problema viu?",
 }: {
-  value?: string;
-  onChange?: (id: string) => void;
-  legend?: string;
+  value?: string | undefined;
+  onChange?: ((id: string) => void) | undefined;
+  legend?: string | undefined;
 }) {
   return (
     <fieldset>
