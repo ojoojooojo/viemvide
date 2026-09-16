@@ -14,7 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      parishes: {
+        Row: {
+          created_at: string
+          geometry: Json
+          id: string
+          in_scope: boolean
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          geometry: Json
+          id?: string
+          in_scope?: boolean
+          name: string
+        }
+        Update: {
+          created_at?: string
+          geometry?: Json
+          id?: string
+          in_scope?: boolean
+          name?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
