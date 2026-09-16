@@ -16,8 +16,8 @@ export type OccurrenceEmailData = {
   longitude: number;
   parish: string;
   mediaLinks: string[];
-  participantName?: string | null;
-  participantEmail?: string | null;
+  participantName?: string | null | undefined;
+  participantEmail?: string | null | undefined;
 };
 
 function escapeHtml(value: string) {
