@@ -1,9 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin } from "lucide-react";
+import { Suspense, lazy, useMemo, useState } from "react";
+import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, MapPin } from "lucide-react";
 
 import { PageShell } from "@/components/vi/PageShell";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
+import { CATEGORY_LABELS } from "@/lib/occurrences.functions";
+import { listPublicOccurrences } from "@/lib/public-occurrences.functions";
+
+const OccurrencesMap = lazy(() => import("@/components/vi/OccurrencesMap"));
 
 export const Route = createFileRoute("/mapa")({
   head: () => ({
@@ -24,28 +31,115 @@ export const Route = createFileRoute("/mapa")({
   component: MapaPage,
 });
 
+const MapFallback = (
+  <div className="flex h-[60vh] min-h-72 w-full items-center justify-center rounded-xl border border-border bg-stone-warm/40">
+    <Loader2 aria-hidden="true" className="size-5 animate-spin text-muted-foreground" />
+    <span className="sr-only">A carregar o mapa…</span>
+  </div>
+);
+
+function formatDate(value: string) {
+  return new Date(value).toLocaleDateString("pt-PT", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  });
+}
+
 function MapaPage() {
+  const fetchOccurrences = useServerFn(listPublicOccurrences);
+  const [category, setCategory] = useState<string>("todas");
+
+  const { data, isPending, isError } = useQuery({
+    queryKey: ["public-occurrences"],
+    queryFn: () => fetchOccurrences(),
+  });
+
+  const items = useMemo(() => {
+    const all = data ?? [];
+    return category === "todas" ? all : all.filter((item) => item.category === category);
+  }, [data, category]);
+
+  const availableCategories = useMemo(() => {
+    const set = new Set((data ?? []).map((item) => item.category));
+    return Array.from(set);
+  }, [data]);
+
   return (
     <PageShell title="Mapa" back={{ to: "/", label: "Início" }}>
       <h1 className="text-2xl font-bold text-foreground">Mapa de participações</h1>
       <p className="mt-2 text-base text-muted-foreground">
-        Localização, categoria, data e descrição das participações públicas do concelho.
+        Localização, categoria, data e descrição das participações públicas dos últimos seis
+        meses.
       </p>
 
-      <div
-        role="img"
-        aria-label="Mapa ainda indisponível"
-        className="mt-6 flex aspect-[3/4] w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-stone-warm/40 p-6 text-center"
-      >
-        <MapPin aria-hidden="true" className="size-8 text-muted-foreground" />
-        <p className="text-sm font-medium text-muted-foreground">
-          O mapa será activado numa fase seguinte.
-        </p>
+      {availableCategories.length > 1 ? (
+        <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filtrar por categoria">
+          {["todas", ...availableCategories].map((value) => {
+            const active = value === category;
+            return (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setCategory(value)}
+                aria-pressed={active}
+                className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {value === "todas" ? "Todas" : (CATEGORY_LABELS[value] ?? value)}
+              </button>
+            );
+          })}
+        </div>
+      ) : null}
+
+      <div className="mt-6">
+        {isPending ? (
+          MapFallback
+        ) : (
+          <ClientOnly fallback={MapFallback}>
+            <Suspense fallback={MapFallback}>
+              <OccurrencesMap items={items} />
+            </Suspense>
+          </ClientOnly>
+        )}
       </div>
 
-      <StatusMessage tone="info" title="Ainda sem participações para mostrar" className="mt-6">
-        Assim que existirem participações públicas, aparecem aqui.
-      </StatusMessage>
+      {isError ? (
+        <StatusMessage tone="erro" title="Não foi possível carregar o mapa" className="mt-6">
+          Tente novamente dentro de momentos.
+        </StatusMessage>
+      ) : null}
+
+      {!isPending && !isError && items.length === 0 ? (
+        <StatusMessage tone="info" title="Ainda sem participações para mostrar" className="mt-6">
+          Assim que existirem participações públicas, aparecem aqui.
+        </StatusMessage>
+      ) : null}
+
+      {items.length > 0 ? (
+        <ul className="mt-6 space-y-3">
+          {items.map((item) => (
+            <li key={item.id} className="rounded-xl border border-border bg-card p-4">
+              <div className="flex items-start gap-2">
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {CATEGORY_LABELS[item.category] ?? item.category}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatDate(item.createdAt)} · {item.publicId}
+                  </p>
+                  <p className="mt-2 text-sm text-foreground">{item.description}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <ActionButton asChild variant="accent" className="mt-6">
         <Link to="/participar">Participar</Link>
