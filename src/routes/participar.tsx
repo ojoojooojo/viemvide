@@ -20,6 +20,10 @@ import {
   MEDIA_BUCKET,
   createMediaUploadUrl,
 } from "@/lib/media.functions";
+import {
+  submitOccurrence,
+  type SubmitOccurrenceResult,
+} from "@/lib/occurrences.functions";
 import type { LatLng } from "@/components/vi/LocationMap";
 
 const LocationMap = lazy(() => import("@/components/vi/LocationMap"));
