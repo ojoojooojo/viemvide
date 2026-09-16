@@ -90,9 +90,43 @@ function ParticiparPage() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
 
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
+  const [result, setResult] = useState<SubmitOccurrenceResult | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const checkParish = useServerFn(resolveParish);
   const requestUploadUrl = useServerFn(createMediaUploadUrl);
+  const sendOccurrence = useServerFn(submitOccurrence);
+
+  const handleSubmit = async () => {
+    if (!coords || !category) return;
+    setSubmitting(true);
+    setSubmitError(undefined);
+    try {
+      const response = await sendOccurrence({
+        data: {
+          draftId,
+          category,
+          description: description.trim(),
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          media: files.map((file) => ({ path: file.path, type: file.type })),
+          ...(wantsFollowUp && name.trim() ? { participantName: name.trim() } : {}),
+          ...(wantsFollowUp && email.trim() ? { participantEmail: email.trim() } : {}),
+        },
+      });
+      setResult(response);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível enviar a ocorrência. Tente novamente.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     if (!("geolocation" in navigator)) {
