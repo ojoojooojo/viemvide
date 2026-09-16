@@ -7,6 +7,7 @@ import {
   Signpost,
   Dog,
   CircleHelp,
+  Armchair,
   type LucideIcon,
 } from "lucide-react";
 
