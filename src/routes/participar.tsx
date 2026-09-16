@@ -120,6 +120,7 @@ function ParticiparPage() {
           media: files.map((file) => ({ path: file.path, type: file.type })),
           ...(wantsFollowUp && name.trim() ? { participantName: name.trim() } : {}),
           ...(wantsFollowUp && email.trim() ? { participantEmail: email.trim() } : {}),
+          ...(turnstileToken ? { turnstileToken } : {}),
         },
       });
       setResult(response);
@@ -560,6 +561,7 @@ function ParticiparPage() {
                 },
               ]}
             />
+            <Turnstile onToken={setTurnstileToken} />
             {submitError ? (
               <StatusMessage tone="erro" title="Não foi possível enviar">
                 {submitError}
