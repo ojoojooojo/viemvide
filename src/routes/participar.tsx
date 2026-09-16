@@ -24,6 +24,7 @@ import {
   submitOccurrence,
   type SubmitOccurrenceResult,
 } from "@/lib/occurrences.functions";
+import { Turnstile } from "@/components/vi/Turnstile";
 import type { LatLng } from "@/components/vi/LocationMap";
 
 const LocationMap = lazy(() => import("@/components/vi/LocationMap"));
@@ -94,6 +95,7 @@ function ParticiparPage() {
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState<string>();
 
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
   const [result, setResult] = useState<SubmitOccurrenceResult | null>(null);
@@ -118,6 +120,7 @@ function ParticiparPage() {
           media: files.map((file) => ({ path: file.path, type: file.type })),
           ...(wantsFollowUp && name.trim() ? { participantName: name.trim() } : {}),
           ...(wantsFollowUp && email.trim() ? { participantEmail: email.trim() } : {}),
+          ...(turnstileToken ? { turnstileToken } : {}),
         },
       });
       setResult(response);
@@ -558,6 +561,7 @@ function ParticiparPage() {
                 },
               ]}
             />
+            <Turnstile onToken={setTurnstileToken} />
             {submitError ? (
               <StatusMessage tone="erro" title="Não foi possível enviar">
                 {submitError}
