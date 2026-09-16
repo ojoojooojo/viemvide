@@ -41,7 +41,9 @@ export default function OccurrencesMap({ items }: { items: PublicOccurrence[] })
       center: CASTELO_DE_VIDE,
       zoom: 13,
       scrollWheelZoom: false,
+      zoomControl: false,
     });
+    L.control.zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(map);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap",
