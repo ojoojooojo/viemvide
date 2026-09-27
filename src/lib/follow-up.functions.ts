@@ -164,13 +164,15 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
       .select("authority_id, message_copy, authorities(name, email)")
       .eq("occurrence_id", occurrence.id);
 
-    let sent = false;
+    let sentCount = 0;
+    let total = 0;
     const names: string[] = [];
 
     for (const link of links ?? []) {
       const authority = link.authorities as { name: string; email: string } | null;
       if (!authority) continue;
       names.push(authority.name);
+      total += 1;
 
       const result = await sendOccurrenceUpdateEmail(authority.email, {
         publicId: occurrence.public_id,
@@ -182,7 +184,7 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
         participantName: occurrence.participant_name,
         participantEmail: occurrence.participant_email,
       });
-      if (result.sent) sent = true;
+      if (result.sent) sentCount += 1;
 
       const historico = [link.message_copy ?? "", "", "----", result.copy]
         .join("\n")
@@ -194,11 +196,12 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
           status: result.sent ? "enviado" : "por_enviar",
           sent_at: result.sent ? new Date().toISOString() : null,
           last_error: result.reason ?? null,
+          provider_message_id: result.messageId ?? null,
           message_copy: historico,
         })
         .eq("occurrence_id", occurrence.id)
         .eq("authority_id", link.authority_id);
     }
 
-    return { sent, authorities: names };
+    return { sent: total > 0 && sentCount === total, authorities: names };
   });
