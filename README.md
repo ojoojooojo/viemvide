@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Vi Civic Hub
+
+Vou construir a aplicação "Vi", uma app de participação cívica para Castelo de Vide (React + Tailwind + shadcn, com Lovable Cloud/Supabase). Nesta primeira mensagem, cria apenas o scaffold vazio do projecto (sem páginas de conteúdo, sem lógica) — vou enviar de seguida o Knowledge do projecto e depois um prompt detalhado com a fundação visual, rotas e componentes. Não construas nada de funcional ainda.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://viemvide.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ef969636-4941-40e5-b84f-da487feb74c0).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
