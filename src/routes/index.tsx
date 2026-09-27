@@ -11,13 +11,21 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Comunique problemas no espaço público de Castelo de Vide. A Vi identifica a freguesia e envia a ocorrência à entidade competente.",
+          "Comunique problemas no espaço público de Castelo de Vide. A Vi identifica a freguesia e envia a ocorrência directamente à entidade responsável.",
       },
+      { property: "og:type", content: "website" },
       { property: "og:title", content: "Vi — Viu um problema? Vi." },
       {
         property: "og:description",
         content:
-          "Comunique problemas no espaço público de Castelo de Vide em poucos passos.",
+          "Comunique problemas no espaço público de Castelo de Vide, em segundos. Simples, anónimo e independente.",
+      },
+      { name: "twitter:card", content: "summary" },
+      { name: "twitter:title", content: "Vi — Viu um problema? Vi." },
+      {
+        name: "twitter:description",
+        content:
+          "Comunique problemas no espaço público de Castelo de Vide, em segundos.",
       },
     ],
   }),
@@ -27,36 +35,162 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto flex w-full max-w-screen-sm flex-1 flex-col justify-between px-5 pb-8 pt-16">
-        <div>
-          <ViMark className="size-14 text-primary" />
+      <main className="mx-auto w-full max-w-screen-sm flex-1">
+        {/* 1. Hero */}
+        <div className="px-5 pb-10 pt-16">
+          <ViMark className="size-14 text-primary" aria-hidden="true" />
           <h1 className="mt-6 text-5xl font-extrabold tracking-tight text-foreground">Vi</h1>
           <p className="mt-3 text-2xl font-semibold leading-snug text-foreground">
             Viu um problema? Vi.
           </p>
-          <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-            Diga onde é e o que se passa. A Vi trata do resto e envia a sua participação
-            directamente à entidade destinatária, em Castelo de Vide.
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            Comunique problemas no espaço público de Castelo de Vide, em segundos.
           </p>
+
+          <div className="mt-8 space-y-3">
+            <ActionButton asChild variant="accent">
+              <Link to="/participar">
+                <Megaphone aria-hidden="true" />
+                Participar
+              </Link>
+            </ActionButton>
+            <ActionButton asChild variant="secondary">
+              <Link to="/mapa">
+                <MapPin aria-hidden="true" />
+                Ver mapa
+              </Link>
+            </ActionButton>
+          </div>
         </div>
 
-        <div className="mt-12 space-y-3">
-          <ActionButton asChild variant="accent">
-            <Link to="/participar">
-              <Megaphone aria-hidden="true" />
-              Participar
-            </Link>
-          </ActionButton>
-          <ActionButton asChild variant="secondary">
-            <Link to="/mapa">
-              <MapPin aria-hidden="true" />
-              Ver mapa
-            </Link>
-          </ActionButton>
-          <p className="pt-4 text-center text-xs leading-relaxed text-muted-foreground">
+        {/* 2. O que é a Vi? */}
+        <section aria-labelledby="o-que-e-a-vi" className="border-t border-border bg-card px-5 py-10">
+          <h2
+            id="o-que-e-a-vi"
+            className="text-xl font-bold tracking-tight text-foreground"
+          >
+            O que é a Vi?
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-foreground">
+            A Vi é uma forma simples de comunicar problemas no espaço público — iluminação
+            avariada, lixo na rua, calçada danificada — directamente às entidades responsáveis.
+          </p>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            Diga onde está e o que se passa. A Vi identifica a freguesia e envia a sua
+            participação à entidade competente. Não tem de saber quem trata do assunto.
+          </p>
+        </section>
+
+        {/* 3. Como funciona? */}
+        <section
+          aria-labelledby="como-funciona"
+          className="border-t border-border bg-background px-5 py-10"
+        >
+          <h2
+            id="como-funciona"
+            className="text-xl font-bold tracking-tight text-foreground"
+          >
+            Como funciona?
+          </h2>
+          <ol className="mt-5 space-y-4">
+            {[
+              <>Indica onde está o problema.</>,
+              <>Escolhe a categoria e descreve o que se passa.</>,
+              <>
+                A Vi envia a participação directamente à entidade responsável.
+              </>,
+              <>Se quiser, acompanha a situação através de um link privado.</>,
+            ].map((step, index) => (
+              <li key={index} className="flex gap-4">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground"
+                >
+                  {index + 1}
+                </span>
+                <p className="pt-0.5 text-base leading-relaxed text-foreground">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        {/* 4. Privacidade */}
+        <section
+          aria-labelledby="privacidade"
+          className="border-t border-border bg-lime-wash px-5 py-10"
+        >
+          <h2
+            id="privacidade"
+            className="text-xl font-bold tracking-tight text-foreground"
+          >
+            Privacidade
+          </h2>
+          <ul className="mt-5 space-y-4 text-base leading-relaxed text-foreground">
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+              <span>
+                Se não fornecer dados para acompanhamento, a sua participação é completamente
+                anónima.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+              <span>
+                Só se pedir para acompanhar é que fornece nome e email. Os seus dados são
+                utilizados apenas para essa ocorrência e não são publicados.
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+              <span>Os dados pessoais nunca aparecem no mapa público.</span>
+            </li>
+          </ul>
+        </section>
+
+        {/* 5. Independência */}
+        <section
+          aria-labelledby="independencia"
+          className="border-t border-border bg-background px-5 py-10"
+        >
+          <h2
+            id="independencia"
+            className="text-xl font-bold tracking-tight text-foreground"
+          >
+            Independência
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-foreground">
+            A Vi é um projecto independente. Não é um canal oficial da autarquia nem
+            substitui os canais oficiais do município.
+          </p>
+          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+            É uma ferramenta cívica que envia as participações directamente às entidades
+            responsáveis.
+          </p>
+        </section>
+
+        {/* 6. CTAs de fecho */}
+        <section
+          aria-label="Participar ou ver o mapa"
+          className="border-t border-border bg-card px-5 py-10"
+        >
+          <div className="space-y-3">
+            <ActionButton asChild variant="accent">
+              <Link to="/participar">
+                <Megaphone aria-hidden="true" />
+                Participar
+              </Link>
+            </ActionButton>
+            <ActionButton asChild variant="secondary">
+              <Link to="/mapa">
+                <MapPin aria-hidden="true" />
+                Ver mapa
+              </Link>
+            </ActionButton>
+          </div>
+          <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
             A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.
           </p>
-        </div>
+        </section>
       </main>
     </div>
   );
