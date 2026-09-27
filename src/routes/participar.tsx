@@ -498,6 +498,9 @@ function ParticiparPage() {
 
             {wantsFollowUp ? (
               <>
+                <p className="rounded-xl border border-border bg-secondary p-4 text-sm font-medium">
+                  Os seus dados são utilizados apenas para esta ocorrência e não são publicados.
+                </p>
                 <TextField
                   label="Nome"
                   value={name}
@@ -516,12 +519,12 @@ function ParticiparPage() {
                   placeholder="nome@exemplo.pt"
                 />
               </>
-            ) : null}
-
-            <p className="text-sm text-muted-foreground">
-              Os seus dados são utilizados apenas para esta ocorrência e não são publicados no
-              mapa.
-            </p>
+            ) : (
+              <p className="rounded-xl border border-border bg-secondary p-4 text-sm font-medium">
+                Se não fornecer dados para acompanhamento, a sua participação é completamente
+                anónima.
+              </p>
+            )}
           </StepCard>
         ) : null}
 
