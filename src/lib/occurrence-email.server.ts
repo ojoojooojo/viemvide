@@ -1,4 +1,3 @@
-import { sendLovableEmail } from "@lovable.dev/email-js";
 
 /**
  * Domínio remetente gerido. Enquanto o domínio não estiver verificado, o envio
@@ -172,76 +171,87 @@ A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</
   return { subject, text, html };
 }
 
+export type SendResult = { sent: boolean; reason?: string; messageId?: string; copy: string };
+
+function buildCopy(to: string, subject: string, text: string, when: Date, outcome: string) {
+  const dataHora = when.toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
+  return [
+    `De: ${FROM}`,
+    `Para: ${to}`,
+    `Assunto: ${subject}`,
+    `Data e hora: ${dataHora} (${when.toISOString()})`,
+    `Resultado: ${outcome}`,
+    "",
+    text,
+  ].join("\n");
+}
+
+/** Envio directo pela API do Resend. Só devolve sent=true se o Resend aceitar o email. */
+async function sendViaResend(
+  to: string,
+  subject: string,
+  text: string,
+  html: string,
+  idempotencyKey: string,
+): Promise<SendResult> {
+  const apiKey = process.env["RESEND_API_KEY"];
+  const when = new Date();
+  if (!apiKey) {
+    const reason = "RESEND_API_KEY indisponível";
+    return { sent: false, reason, copy: buildCopy(to, subject, text, when, `por enviar — ${reason}`) };
+  }
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey.slice(0, 256),
+      },
+      body: JSON.stringify({
+        from: FROM,
+        to: [to],
+        subject,
+        text,
+        html,
+        reply_to: `ocorrencias@${SENDER_DOMAIN}`,
+      }),
+    });
+    const raw = await response.text();
+    let body: { id?: string; message?: string; name?: string } = {};
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      /* resposta não-JSON */
+    }
+    if (!response.ok || !body.id) {
+      const reason = `Resend [${response.status}]: ${body.message ?? raw.slice(0, 500)}`;
+      console.error(reason);
+      return { sent: false, reason, copy: buildCopy(to, subject, text, when, `falhou — ${reason}`) };
+    }
+    return {
+      sent: true,
+      messageId: body.id,
+      copy: buildCopy(to, subject, text, when, `aceite pelo Resend (id ${body.id})`),
+    };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : "Erro desconhecido no envio";
+    return { sent: false, reason, copy: buildCopy(to, subject, text, when, `falhou — ${reason}`) };
+  }
+}
+
 export async function sendOccurrenceUpdateEmail(
   to: string,
   data: OccurrenceUpdateData,
-): Promise<{ sent: boolean; reason?: string; copy: string }> {
+): Promise<SendResult> {
   const { subject, text, html } = buildUpdateMessage(data);
-  const copy = `Assunto: ${subject}\n\n${text}`;
-  const apiKey = process.env["LOVABLE_API_KEY"];
-
-  if (!apiKey) {
-    return { sent: false, reason: "LOVABLE_API_KEY indisponível", copy };
-  }
-
-  try {
-    await sendLovableEmail(
-      {
-        to,
-        from: FROM,
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: "occurrence_update",
-        reply_to: `ocorrencias@${SENDER_DOMAIN}`,
-        idempotency_key: `${data.publicId}:${data.kind}:${Date.now()}:${to}`,
-      },
-      { apiKey },
-    );
-    return { sent: true, copy };
-  } catch (error) {
-    return {
-      sent: false,
-      reason: error instanceof Error ? error.message : "Erro desconhecido no envio",
-      copy,
-    };
-  }
+  return sendViaResend(to, subject, text, html, `${data.publicId}:${data.kind}:${Date.now()}:${to}`);
 }
 
 export async function sendOccurrenceEmail(
   to: string,
   data: OccurrenceEmailData,
-): Promise<{ sent: boolean; reason?: string; copy: string }> {
+): Promise<SendResult> {
   const { subject, text, html } = buildOccurrenceMessage(data);
-  const copy = `Assunto: ${subject}\n\n${text}`;
-  const apiKey = process.env["LOVABLE_API_KEY"];
-
-  if (!apiKey) {
-    return { sent: false, reason: "LOVABLE_API_KEY indisponível", copy };
-  }
-
-  try {
-    await sendLovableEmail(
-      {
-        to,
-        from: FROM,
-        sender_domain: SENDER_DOMAIN,
-        subject,
-        html,
-        text,
-        purpose: "occurrence_notification",
-        reply_to: `ocorrencias@${SENDER_DOMAIN}`,
-        idempotency_key: `${data.publicId}:${to}`,
-      },
-      { apiKey },
-    );
-    return { sent: true, copy };
-  } catch (error) {
-    return {
-      sent: false,
-      reason: error instanceof Error ? error.message : "Erro desconhecido no envio",
-      copy,
-    };
-  }
+  return sendViaResend(to, subject, text, html, `${data.publicId}:${to}`);
 }

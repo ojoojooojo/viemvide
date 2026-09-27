@@ -1,0 +1,1 @@
+ALTER TABLE public.occurrence_authorities ADD COLUMN IF NOT EXISTS provider_message_id text;

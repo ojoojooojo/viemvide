@@ -232,7 +232,7 @@ function OcorrenciaPage() {
         >
           {done.sent
             ? "A sua declaração foi enviada directamente à entidade destinatária."
-            : "A sua declaração ficou registada e será enviada assim que o email da Vi estiver activo."}
+            : "A sua declaração ficou registada, mas a comunicação à entidade ainda não foi enviada. Fica guardada e será enviada mais tarde."}
         </StatusMessage>
       ) : null}
 

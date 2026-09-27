@@ -273,8 +273,9 @@ function ParticiparPage() {
             </StatusMessage>
           ) : (
             <StatusMessage tone="aviso" title="Comunicação por enviar">
-              A ocorrência ficou registada com o identificador {result.publicId}. A comunicação
-              à entidade destinatária será enviada assim que o email da Vi estiver activo.
+              A ocorrência ficou registada com o identificador {result.publicId}, mas a
+              comunicação à entidade destinatária ainda não foi enviada. Fica guardada e será
+              enviada mais tarde.
             </StatusMessage>
           )}
 

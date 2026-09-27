@@ -153,7 +153,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
 
     // 7. Envio do email — a falha nunca apaga a ocorrência
     const { sendOccurrenceEmail } = await import("@/lib/occurrence-email.server");
-    let emailSent = false;
+    let sentCount = 0;
 
     for (const authority of recipients) {
       const result = await sendOccurrenceEmail(authority.email, {
@@ -168,7 +168,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
         participantName: wantsFollowUp ? data.participantName : null,
         participantEmail: wantsFollowUp ? data.participantEmail : null,
       });
-      if (result.sent) emailSent = true;
+      if (result.sent) sentCount += 1;
 
       await supabaseAdmin.from("occurrence_authorities").insert({
         occurrence_id: occurrence.id,
@@ -176,6 +176,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
         sent_at: result.sent ? new Date().toISOString() : null,
         status: result.sent ? "enviado" : "por_enviar",
         last_error: result.reason ?? null,
+        provider_message_id: result.messageId ?? null,
         message_copy: result.copy,
       });
     }
@@ -185,6 +186,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       followUpToken,
       parish: parishResult.parish,
       authorities: recipients.map((authority) => authority.name),
-      emailSent,
+      // Só "enviada" se TODAS as entidades aceitaram o email no Resend
+      emailSent: recipients.length > 0 && sentCount === recipients.length,
     };
   });

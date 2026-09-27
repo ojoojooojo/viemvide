@@ -89,6 +89,7 @@ export type Database = {
           last_error: string | null
           message_copy: string | null
           occurrence_id: string
+          provider_message_id: string | null
           sent_at: string | null
           status: string
         }
@@ -97,6 +98,7 @@ export type Database = {
           last_error?: string | null
           message_copy?: string | null
           occurrence_id: string
+          provider_message_id?: string | null
           sent_at?: string | null
           status?: string
         }
@@ -105,6 +107,7 @@ export type Database = {
           last_error?: string | null
           message_copy?: string | null
           occurrence_id?: string
+          provider_message_id?: string | null
           sent_at?: string | null
           status?: string
         }

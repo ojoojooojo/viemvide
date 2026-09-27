@@ -29,6 +29,13 @@
       "when": 1789519490082,
       "tag": "0003_lock_occurrences_public_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1790472755340,
+      "tag": "0004_add_provider_message_id",
+      "breakpoints": true
     }
   ]
 }
