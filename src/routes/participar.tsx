@@ -525,7 +525,11 @@ function ParticiparPage() {
             />
             <p className="text-sm text-muted-foreground">
               Ao enviar, a categoria, a descrição, a data e o local ficam visíveis no mapa público
-              durante seis meses.
+              durante seis meses. Saiba mais na{" "}
+              <Link to="/privacidade" target="_blank" className="font-semibold underline">
+                política de privacidade
+              </Link>
+              .
             </p>
             <Turnstile key={attempt} onToken={setTurnstileToken} />
             {submitError ? (

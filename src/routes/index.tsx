@@ -180,7 +180,10 @@ function Index() {
             </ActionButton>
           </div>
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.
+            A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.{" "}
+            <Link to="/privacidade" className="font-semibold underline">
+              Política de privacidade
+            </Link>
           </p>
         </section>
       </main>

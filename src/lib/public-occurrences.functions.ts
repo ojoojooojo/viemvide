@@ -26,6 +26,14 @@ export const listPublicOccurrences = createServerFn({ method: "GET" }).handler(
 
     if (error) throw new Error("Não foi possível carregar as participações.");
 
+    try {
+      const { removeExpiredPersonalData } = await import("@/lib/retention.server");
+      await removeExpiredPersonalData();
+    } catch (cause) {
+      // Nunca impede o mapa de abrir
+      console.error("Limpeza de dados antigos:", cause);
+    }
+
     return (data ?? []).map((row) => ({
       id: row.public_id!,
       publicId: row.public_id!,

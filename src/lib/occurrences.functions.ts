@@ -148,6 +148,8 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       if (delivery.emailSent) await retryPendingDeliveries(id);
       await cleanOldDrafts();
       await cleanDeletedOccurrences();
+      const { removeExpiredPersonalData } = await import("@/lib/retention.server");
+      await removeExpiredPersonalData();
     } catch (error) {
       console.error(error);
     }
