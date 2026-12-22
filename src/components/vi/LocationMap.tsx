@@ -2,6 +2,8 @@ import { useEffect, useRef } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
+import { TILE_ATTRIBUTION, TILE_URL } from "@/components/vi/map-tiles";
+
 export type LatLng = { latitude: number; longitude: number };
 
 const CASTELO_DE_VIDE: LatLng = { latitude: 39.4157, longitude: -7.4562 };
@@ -45,9 +47,9 @@ export default function LocationMap({
       attributionControl: true,
     });
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    L.tileLayer(TILE_URL, {
       maxZoom: 19,
-      attribution: "© OpenStreetMap",
+      attribution: TILE_ATTRIBUTION,
     }).addTo(map);
 
     if (interactive) {
@@ -60,9 +62,7 @@ export default function LocationMap({
     }
 
     if (interactive) {
-      L.control
-        .zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" })
-        .addTo(map);
+      L.control.zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(map);
     }
 
     mapRef.current = map;
@@ -104,12 +104,28 @@ export default function LocationMap({
     map.setView(position, Math.max(map.getZoom(), 16));
   }, [value, interactive]);
 
+  const markCenter = () => {
+    const center = mapRef.current?.getCenter();
+    if (center) onChangeRef.current?.({ latitude: center.lat, longitude: center.lng });
+  };
+
   return (
-    <div
-      ref={containerRef}
-      role="application"
-      aria-label="Mapa para indicar o local do problema. Toque no mapa para mover o marcador."
-      className="h-64 w-full overflow-hidden rounded-xl border border-border"
-    />
+    <div className="space-y-2">
+      <div
+        ref={containerRef}
+        role="application"
+        aria-label="Mapa para indicar o local do problema. Toque no mapa para mover o marcador ou use as setas do teclado para deslocar o mapa."
+        className="isolate h-72 w-full overflow-hidden rounded-xl border border-border"
+      />
+      {interactive ? (
+        <button
+          type="button"
+          onClick={markCenter}
+          className="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Pôr o marcador no centro do mapa
+        </button>
+      ) : null}
+    </div>
   );
 }

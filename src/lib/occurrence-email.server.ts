@@ -1,10 +1,28 @@
+import { MEDIA_LINK_DAYS } from "@/lib/media.server";
 
 /**
- * Domínio remetente gerido. Enquanto o domínio não estiver verificado, o envio
- * falha com um erro claro e a ocorrência fica guardada para reenvio manual.
+ * Enquanto o domínio não estiver verificado no Resend, o envio falha com um
+ * erro claro e a ocorrência fica guardada para nova tentativa.
  */
 const SENDER_DOMAIN = process.env["VI_SENDER_DOMAIN"] ?? "castelodevide.org";
 const FROM = `Vi <ocorrencias@${SENDER_DOMAIN}>`;
+const SITE_URL = process.env["VI_SITE_URL"] ?? "https://castelodevide.org";
+
+/**
+ * As respostas vão para o participante, se ele deu o contacto. Sem contacto, só
+ * há endereço de resposta se existir uma caixa real configurada em VI_REPLY_TO.
+ */
+function replyAddress(participantEmail?: string | null) {
+  return participantEmail || process.env["VI_REPLY_TO"] || null;
+}
+
+function replyNote(participantEmail?: string | null) {
+  if (participantEmail) return "Ao responder a este email, responde directamente ao participante.";
+  const address = replyAddress();
+  return address
+    ? `Para responder, use este email: ${address}`
+    : "A participação é anónima: este endereço não recebe respostas.";
+}
 
 export type OccurrenceEmailData = {
   publicId: string;
@@ -54,14 +72,14 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
     data.description,
     "",
     data.mediaLinks.length > 0
-      ? `Fotografias e vídeo (ligações temporárias, válidas 7 dias):\n${data.mediaLinks.join("\n")}`
+      ? `Fotografias e vídeo (ligações válidas ${MEDIA_LINK_DAYS} dias):\n${data.mediaLinks.join("\n")}`
       : "Sem fotografias ou vídeo.",
     "",
     `Contacto do participante: ${contacto}`,
     "",
     "A ocorrência foi enviada directamente à entidade destinatária.",
     "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
-    "Para responder, use este email: ocorrencias@" + SENDER_DOMAIN,
+    replyNote(data.participantEmail),
   ];
 
   const text = linhas.join("\n");
@@ -75,7 +93,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
 <p><strong>Descrição do participante:</strong><br>${escapeHtml(data.description).replace(/\n/g, "<br>")}</p>
 ${
   data.mediaLinks.length > 0
-    ? `<p><strong>Fotografias e vídeo</strong> (ligações temporárias, válidas 7 dias):<br>${data.mediaLinks
+    ? `<p><strong>Fotografias e vídeo</strong> (ligações válidas ${MEDIA_LINK_DAYS} dias):<br>${data.mediaLinks
         .map((link, index) => `<a href="${link}">Ficheiro ${index + 1}</a>`)
         .join("<br>")}</p>`
     : "<p>Sem fotografias ou vídeo.</p>"
@@ -83,6 +101,7 @@ ${
 <p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
 <p style="font-size:13px;color:#666">A ocorrência foi enviada directamente à entidade destinatária.<br>
+${escapeHtml(replyNote(data.participantEmail))}<br>
 A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
 
@@ -132,14 +151,14 @@ export function buildUpdateMessage(data: OccurrenceUpdateData) {
     data.note ? `Informação adicional do participante:\n${data.note}` : "Sem texto adicional.",
     "",
     data.mediaLinks.length > 0
-      ? `Novas fotografias e vídeo (ligações temporárias, válidas 7 dias):\n${data.mediaLinks.join("\n")}`
+      ? `Novas fotografias e vídeo (ligações válidas ${MEDIA_LINK_DAYS} dias):\n${data.mediaLinks.join("\n")}`
       : "Sem novos ficheiros.",
     "",
     `Contacto do participante: ${contacto}`,
     "",
     "Esta é uma declaração do participante. A Vi não verifica nem confirma o estado da ocorrência.",
     "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
-    "Para responder, use este email: ocorrencias@" + SENDER_DOMAIN,
+    replyNote(data.participantEmail),
   ];
 
   const text = linhas.join("\n");
@@ -157,7 +176,7 @@ ${
 }
 ${
   data.mediaLinks.length > 0
-    ? `<p><strong>Novas fotografias e vídeo</strong> (ligações temporárias, válidas 7 dias):<br>${data.mediaLinks
+    ? `<p><strong>Novas fotografias e vídeo</strong> (ligações válidas ${MEDIA_LINK_DAYS} dias):<br>${data.mediaLinks
         .map((link, index) => `<a href="${link}">Ficheiro ${index + 1}</a>`)
         .join("<br>")}</p>`
     : "<p>Sem novos ficheiros.</p>"
@@ -165,6 +184,7 @@ ${
 <p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
 <p style="font-size:13px;color:#666">Esta é uma declaração do participante. A Vi não verifica nem confirma o estado da ocorrência.<br>
+${escapeHtml(replyNote(data.participantEmail))}<br>
 A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
 
@@ -193,12 +213,17 @@ async function sendViaResend(
   text: string,
   html: string,
   idempotencyKey: string,
+  replyTo: string | null,
 ): Promise<SendResult> {
   const apiKey = process.env["RESEND_API_KEY"];
   const when = new Date();
   if (!apiKey) {
     const reason = "RESEND_API_KEY indisponível";
-    return { sent: false, reason, copy: buildCopy(to, subject, text, when, `por enviar — ${reason}`) };
+    return {
+      sent: false,
+      reason,
+      copy: buildCopy(to, subject, text, when, `por enviar — ${reason}`),
+    };
   }
   try {
     const response = await fetch("https://api.resend.com/emails", {
@@ -214,7 +239,7 @@ async function sendViaResend(
         subject,
         text,
         html,
-        reply_to: `ocorrencias@${SENDER_DOMAIN}`,
+        ...(replyTo ? { reply_to: replyTo } : {}),
       }),
     });
     const raw = await response.text();
@@ -227,7 +252,11 @@ async function sendViaResend(
     if (!response.ok || !body.id) {
       const reason = `Resend [${response.status}]: ${body.message ?? raw.slice(0, 500)}`;
       console.error(reason);
-      return { sent: false, reason, copy: buildCopy(to, subject, text, when, `falhou — ${reason}`) };
+      return {
+        sent: false,
+        reason,
+        copy: buildCopy(to, subject, text, when, `falhou — ${reason}`),
+      };
     }
     return {
       sent: true,
@@ -245,7 +274,14 @@ export async function sendOccurrenceUpdateEmail(
   data: OccurrenceUpdateData,
 ): Promise<SendResult> {
   const { subject, text, html } = buildUpdateMessage(data);
-  return sendViaResend(to, subject, text, html, `${data.publicId}:${data.kind}:${Date.now()}:${to}`);
+  return sendViaResend(
+    to,
+    subject,
+    text,
+    html,
+    `${data.publicId}:${data.kind}:${Date.now()}:${to}`,
+    replyAddress(data.participantEmail),
+  );
 }
 
 export async function sendOccurrenceEmail(
@@ -253,5 +289,40 @@ export async function sendOccurrenceEmail(
   data: OccurrenceEmailData,
 ): Promise<SendResult> {
   const { subject, text, html } = buildOccurrenceMessage(data);
-  return sendViaResend(to, subject, text, html, `${data.publicId}:${to}`);
+  return sendViaResend(
+    to,
+    subject,
+    text,
+    html,
+    `${data.publicId}:${to}`,
+    replyAddress(data.participantEmail),
+  );
+}
+
+/** Envia ao participante a ligação privada, para não a perder ao fechar a página. */
+export async function sendFollowUpLinkEmail(
+  to: string,
+  data: { publicId: string; categoryLabel: string; followUpToken: string },
+): Promise<SendResult> {
+  const url = `${SITE_URL}/ocorrencia/${data.followUpToken}`;
+  const subject = `A sua participação ${data.publicId} — ligação para acompanhar`;
+  const text = [
+    `A sua participação ${data.publicId} (${data.categoryLabel}) ficou registada na Vi.`,
+    "",
+    "Use esta ligação para a acompanhar ou juntar informação:",
+    url,
+    "",
+    "A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe.",
+    "Se não fez esta participação, ignore este email.",
+    "",
+    "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
+  ].join("\n");
+  const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
+<p>A sua participação <strong>${escapeHtml(data.publicId)}</strong> (${escapeHtml(data.categoryLabel)}) ficou registada na Vi.</p>
+<p><a href="${escapeHtml(url)}">Acompanhar a participação ou juntar informação</a></p>
+<p>A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe.<br>
+Se não fez esta participação, ignore este email.</p>
+<p style="font-size:13px;color:#666">A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
+</body></html>`;
+  return sendViaResend(to, subject, text, html, `${data.publicId}:acompanhar`, null);
 }

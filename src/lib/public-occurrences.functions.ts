@@ -1,6 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
 
 export type PublicOccurrence = {
   id: string;
@@ -14,31 +12,22 @@ export type PublicOccurrence = {
 };
 
 /**
- * Ocorrências públicas dos últimos 6 meses.
- * Lê a vista pública, que só contém colunas não pessoais.
+ * Ocorrências públicas. A vista só contém colunas não pessoais e já filtra por
+ * visibilidade e pelos últimos 6 meses.
  */
 export const listPublicOccurrences = createServerFn({ method: "GET" }).handler(
   async (): Promise<PublicOccurrence[]> => {
-    const supabase = createClient<Database>(
-      process.env["SUPABASE_URL"]!,
-      process.env["SUPABASE_PUBLISHABLE_KEY"]!,
-      { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-    );
-
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-
-    const { data, error } = await supabase
+    const { createPublicClient } = await import("@/lib/public-client.server");
+    const { data, error } = await createPublicClient()
       .from("occurrences_public")
-      .select("id, public_id, created_at, category, description, latitude, longitude, parish")
-      .gte("created_at", sixMonthsAgo.toISOString())
+      .select("public_id, created_at, category, description, latitude, longitude, parish")
       .order("created_at", { ascending: false })
       .limit(500);
 
     if (error) throw new Error("Não foi possível carregar as participações.");
 
     return (data ?? []).map((row) => ({
-      id: row.id!,
+      id: row.public_id!,
       publicId: row.public_id!,
       createdAt: row.created_at!,
       category: row.category!,

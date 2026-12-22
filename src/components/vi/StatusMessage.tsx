@@ -51,9 +51,7 @@ export function StatusMessage({
           <span className="sr-only">{label}: </span>
           {title}
         </p>
-        {children ? (
-          <div className="text-sm text-foreground/80">{children}</div>
-        ) : null}
+        {children ? <div className="text-sm text-foreground/80">{children}</div> : null}
       </div>
     </div>
   );

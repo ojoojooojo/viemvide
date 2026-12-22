@@ -1,32 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-export const CATEGORY_LABELS: Record<string, string> = {
-  "higiene-residuos": "Higiene e resíduos",
-  "ruas-passeios": "Ruas, passeios e pavimentos",
-  iluminacao: "Iluminação",
-  "espacos-verdes": "Espaços verdes",
-  equipamentos: "Equipamentos públicos",
-  "agua-saneamento": "Água e saneamento",
-  "estacionamento-sinalizacao": "Estacionamento e sinalização",
-  animais: "Animais",
-  outro: "Outro",
-};
+import { CATEGORY_IDS, categoryName } from "@/lib/categories";
+import { MAX_FILES } from "@/lib/media";
+import { parseInput } from "@/lib/validation";
 
 const submitSchema = z.object({
   draftId: z.string().uuid(),
-  category: z.string().refine((value) => value in CATEGORY_LABELS, "Categoria inválida."),
-  description: z.string().trim().min(10).max(4000),
+  category: z.enum(CATEGORY_IDS),
+  description: z.string().trim().min(10).max(2000),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
   media: z
-    .array(
-      z.object({
-        path: z.string().min(1).max(300),
-        type: z.enum(["image", "video"]),
-      }),
-    )
-    .max(5)
+    .array(z.object({ path: z.string().min(1).max(300) }))
+    .max(MAX_FILES)
     .default([]),
   participantName: z.string().trim().max(120).optional(),
   participantEmail: z.string().trim().email().max(200).optional(),
@@ -39,6 +26,10 @@ export type SubmitOccurrenceResult = {
   parish: string;
   authorities: string[];
   emailSent: boolean;
+  /** A ligação de acompanhamento seguiu para o email do participante. */
+  linkEmailSent: boolean;
+  /** Ficheiros que não foi possível juntar. */
+  mediaFailed: number;
 };
 
 function randomToken() {
@@ -47,22 +38,35 @@ function randomToken() {
 }
 
 /**
+ * Identificador derivado do rascunho: repetir o mesmo envio encontra a mesma
+ * ocorrência em vez de criar outra. Não permite descobrir o rascunho.
+ */
+async function occurrenceIdFor(draftId: string) {
+  const data = new TextEncoder().encode(`vi:ocorrencia:${draftId}`);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", data)).slice(0, 16);
+  hash[6] = (hash[6]! & 0x0f) | 0x80;
+  hash[8] = (hash[8]! & 0x3f) | 0x80;
+  const hex = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
+}
+
+/**
  * Cria a ocorrência. Toda a validação é feita no servidor, incluindo a
- * determinação da freguesia a partir das coordenadas. A ocorrência fica
- * criada mesmo que o envio do email falhe.
+ * determinação da freguesia. A ocorrência fica criada mesmo que o email falhe.
  */
 export const submitOccurrence = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => submitSchema.parse(input))
+  .inputValidator((input: unknown) => parseInput(submitSchema, input))
   .handler(async ({ data }): Promise<SubmitOccurrenceResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveParishFromCoords } = await import("@/lib/parish.server");
-    const { MEDIA_BUCKET } = await import("@/lib/media.functions");
+    const { attachDraftMedia, cleanOldDrafts } = await import("@/lib/media.server");
     const { verifyTurnstile } = await import("@/lib/turnstile.server");
+    const { deliverOccurrence, retryPendingDeliveries } =
+      await import("@/lib/occurrence-delivery.server");
+    const { sendFollowUpLinkEmail } = await import("@/lib/occurrence-email.server");
 
-    // 0. Verificação anti-spam (activa quando as chaves estiverem configuradas)
     await verifyTurnstile(data.turnstileToken);
 
-    // 1. Freguesia determinada novamente no servidor
     const parishResult = await resolveParishFromCoords(
       supabaseAdmin,
       data.latitude,
@@ -76,117 +80,72 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       );
     }
 
-    // 2. Ficheiros: só rascunhos desta sessão
-    const prefix = `rascunhos/${data.draftId}/`;
-    for (const file of data.media) {
-      if (!file.path.startsWith(prefix)) {
-        throw new Error("Ficheiro inválido.");
-      }
-    }
-
-    // 3. Criar a ocorrência (antes de qualquer envio)
-    const followUpToken = randomToken();
-    const wantsFollowUp = Boolean(data.participantEmail);
-
-    const { data: occurrence, error: insertError } = await supabaseAdmin
-      .from("occurrences")
-      .insert({
-        category: data.category,
-        description: data.description,
-        latitude: data.latitude,
-        longitude: data.longitude,
-        parish: parishResult.parish,
-        participant_name: wantsFollowUp ? (data.participantName ?? null) : null,
-        participant_email: wantsFollowUp ? (data.participantEmail ?? null) : null,
-        follow_up_token: followUpToken,
-        public_visible: true,
-      })
-      .select("id, public_id, created_at")
-      .single();
-
-    if (insertError || !occurrence) {
+    // Criar a ocorrência antes de qualquer envio
+    const id = await occurrenceIdFor(data.draftId);
+    const { error: insertError } = await supabaseAdmin.from("occurrences").insert({
+      id,
+      category: data.category,
+      description: data.description,
+      latitude: data.latitude,
+      longitude: data.longitude,
+      parish: parishResult.parish,
+      participant_name: data.participantEmail ? data.participantName || null : null,
+      participant_email: data.participantEmail ?? null,
+      follow_up_token: randomToken(),
+      public_visible: true,
+    });
+    const isRepeat = insertError?.code === "23505";
+    if (insertError && !isRepeat) {
+      console.error("Registar ocorrência:", insertError.message);
       throw new Error("Não foi possível registar a ocorrência. Tente novamente.");
     }
 
-    // 4. Mover a multimédia do rascunho para a ocorrência
-    const storedPaths: string[] = [];
-    for (const file of data.media) {
-      const fileName = file.path.split("/").pop()!;
-      const target = `ocorrencias/${occurrence.id}/${fileName}`;
-      const { error: moveError } = await supabaseAdmin.storage
-        .from(MEDIA_BUCKET)
-        .move(file.path, target);
-      const finalPath = moveError ? file.path : target;
-      const { error: mediaError } = await supabaseAdmin
-        .from("media")
-        .insert({ occurrence_id: occurrence.id, storage_path: finalPath, type: file.type });
-      if (!mediaError) storedPaths.push(finalPath);
+    const { data: occurrence } = await supabaseAdmin
+      .from("occurrences")
+      .select("public_id, follow_up_token, parish, category, participant_email")
+      .eq("id", id)
+      .maybeSingle();
+    if (!occurrence) {
+      throw new Error("Não foi possível registar a ocorrência. Tente novamente.");
     }
 
-    // 5. Entidades destinatárias (configuração categoria → entidade)
-    const { data: authorities } = await supabaseAdmin
-      .from("authorities")
-      .select("id, name, email, categories, parishes")
-      .eq("active", true);
-
-    const all = authorities ?? [];
-    let recipients = all.filter(
-      (authority) =>
-        authority.categories.includes(data.category) &&
-        (authority.parishes.length === 0 || authority.parishes.includes(parishResult.parish)),
-    );
-    if (recipients.length === 0) {
-      recipients = all.filter(
-        (authority) =>
-          authority.parishes.length === 0 && authority.categories.includes("outro"),
-      );
+    // A partir daqui a ocorrência existe: nenhuma falha pode parecer que não existe
+    try {
+      await attachDraftMedia(id, data.draftId, data.media);
+    } catch (error) {
+      console.error(error);
     }
+    const { count } = await supabaseAdmin
+      .from("media")
+      .select("id", { count: "exact", head: true })
+      .eq("occurrence_id", id);
+    const mediaFailed = Math.max(data.media.length - (count ?? 0), 0);
 
-    // 6. Ligações temporárias para a multimédia
-    const mediaLinks: string[] = [];
-    for (const path of storedPaths) {
-      const { data: signed } = await supabaseAdmin.storage
-        .from(MEDIA_BUCKET)
-        .createSignedUrl(path, 60 * 60 * 24 * 7);
-      if (signed?.signedUrl) mediaLinks.push(signed.signedUrl);
-    }
-
-    // 7. Envio do email — a falha nunca apaga a ocorrência
-    const { sendOccurrenceEmail } = await import("@/lib/occurrence-email.server");
-    let sentCount = 0;
-
-    for (const authority of recipients) {
-      const result = await sendOccurrenceEmail(authority.email, {
-        publicId: occurrence.public_id,
-        createdAt: occurrence.created_at,
-        categoryLabel: CATEGORY_LABELS[data.category] ?? data.category,
-        description: data.description,
-        latitude: data.latitude,
-        longitude: data.longitude,
-        parish: parishResult.parish,
-        mediaLinks,
-        participantName: wantsFollowUp ? data.participantName : null,
-        participantEmail: wantsFollowUp ? data.participantEmail : null,
-      });
-      if (result.sent) sentCount += 1;
-
-      await supabaseAdmin.from("occurrence_authorities").insert({
-        occurrence_id: occurrence.id,
-        authority_id: authority.id,
-        sent_at: result.sent ? new Date().toISOString() : null,
-        status: result.sent ? "enviado" : "por_enviar",
-        last_error: result.reason ?? null,
-        provider_message_id: result.messageId ?? null,
-        message_copy: result.copy,
-      });
+    let delivery = { authorities: [] as string[], emailSent: false };
+    let linkEmailSent = false;
+    try {
+      delivery = await deliverOccurrence(id);
+      if (occurrence.participant_email) {
+        const result = await sendFollowUpLinkEmail(occurrence.participant_email, {
+          publicId: occurrence.public_id,
+          categoryLabel: categoryName(occurrence.category),
+          followUpToken: occurrence.follow_up_token,
+        });
+        linkEmailSent = result.sent;
+      }
+      if (delivery.emailSent) await retryPendingDeliveries(id);
+      await cleanOldDrafts();
+    } catch (error) {
+      console.error(error);
     }
 
     return {
       publicId: occurrence.public_id,
-      followUpToken,
-      parish: parishResult.parish,
-      authorities: recipients.map((authority) => authority.name),
-      // Só "enviada" se TODAS as entidades aceitaram o email no Resend
-      emailSent: recipients.length > 0 && sentCount === recipients.length,
+      followUpToken: occurrence.follow_up_token,
+      parish: occurrence.parish,
+      authorities: delivery.authorities,
+      emailSent: delivery.emailSent,
+      linkEmailSent,
+      mediaFailed,
     };
   });

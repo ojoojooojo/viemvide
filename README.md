@@ -1,26 +1,38 @@
-# Vi Civic Hub
+# Vi
 
-Vou construir a aplicação "Vi", uma app de participação cívica para Castelo de Vide (React + Tailwind + shadcn, com Lovable Cloud/Supabase). Nesta primeira mensagem, cria apenas o scaffold vazio do projecto (sem páginas de conteúdo, sem lógica) — vou enviar de seguida o Knowledge do projecto e depois um prompt detalhado com a fundação visual, rotas e componentes. Não construas nada de funcional ainda.
+Aplicação independente de participação cívica para o concelho de Castelo de Vide.
+«Viu um problema? Vi.» — https://castelodevide.org
 
-This project was built with [Lovable](https://lovable.dev).
+React, TanStack Start, Tailwind e Supabase (Lovable Cloud).
 
-**Live app**: https://viemvide.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ef969636-4941-40e5-b84f-da487feb74c0).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Desenvolvimento
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+bun install
+bun run dev
+bun run typecheck
+bun run build
 ```
+
+## Variáveis do servidor
+
+| Nome | Para que serve | Obrigatória |
+|---|---|---|
+| `SUPABASE_URL` | Endereço da base de dados | Sim |
+| `SUPABASE_PUBLISHABLE_KEY` | Leitura pública | Sim |
+| `SUPABASE_SERVICE_ROLE_KEY` | Registar ocorrências (secreta) | Sim |
+| `RESEND_API_KEY` | Enviar emails (secreta) | Sim, para enviar |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Verificação anti-spam (definir as duas) | Recomendadas |
+| `VI_SENDER_DOMAIN` | Domínio do remetente; por omissão `castelodevide.org` | Não |
+| `VI_REPLY_TO` | Caixa real para respostas a participações anónimas | Não |
+| `VI_SITE_URL` | Endereço usado nos emails; por omissão `https://castelodevide.org` | Não |
+
+A Lovable define as três primeiras. Noutro alojamento têm de ser configuradas à mão.
+
+## Tarefas comuns
+
+- **Ocultar uma ocorrência do mapa:** na tabela `occurrences`, pôr `public_visible` a `false`.
+- **Mudar o email de uma entidade:** tabela `authorities`, coluna `email`.
+- **Envios falhados:** voltam a ser tentados depois do próximo envio bem-sucedido, durante 30 dias.
+- **Limites das freguesias:** os reais estão na tabela `parishes`. A migração inicial só tem
+  retângulos provisórios; ao recriar a base de dados, é preciso importar os limites (CAOP).

@@ -1,68 +1,67 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-export const MEDIA_BUCKET = "occurrence-media";
-
-export const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic"];
-export const ALLOWED_VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
-export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
-export const MAX_FILES = 5;
+import {
+  DRAFT_PATH,
+  EXTENSIONS,
+  MAX_DRAFT_OBJECTS,
+  MEDIA_BUCKET,
+  maxBytesFor,
+  mediaTypeFor,
+} from "@/lib/media";
+import { parseInput } from "@/lib/validation";
 
 const requestSchema = z.object({
   draftId: z.string().uuid(),
-  fileName: z.string().min(1).max(200),
   mimeType: z.string().min(3).max(100),
   size: z.number().int().positive(),
 });
 
-function extensionFor(fileName: string, mimeType: string) {
-  const fromName = fileName.split(".").pop()?.toLowerCase();
-  if (fromName && /^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
-  return mimeType.split("/")[1] ?? "bin";
-}
-
 /**
- * Valida o ficheiro no servidor e devolve uma URL temporária de carregamento
- * para o armazenamento privado. Os ficheiros originais nunca ficam públicos.
+ * Valida o ficheiro no servidor e devolve uma autorização temporária de
+ * carregamento para o armazenamento privado.
  */
 export const createMediaUploadUrl = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => requestSchema.parse(input))
+  .inputValidator((input: unknown) => parseInput(requestSchema, input))
   .handler(async ({ data }) => {
-    const isImage = ALLOWED_IMAGE_TYPES.includes(data.mimeType);
-    const isVideo = ALLOWED_VIDEO_TYPES.includes(data.mimeType);
-
-    if (!isImage && !isVideo) {
+    const type = mediaTypeFor(data.mimeType);
+    const extension = EXTENSIONS[data.mimeType];
+    if (!type || !extension) {
       throw new Error("Formato de ficheiro não permitido. Use JPG, PNG, WEBP, MP4 ou MOV.");
     }
-
-    const limit = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
-    if (data.size > limit) {
+    if (data.size > maxBytesFor(type)) {
       throw new Error(
-        isVideo
+        type === "video"
           ? "O vídeo é demasiado grande. O limite é 50 MB."
           : "A fotografia é demasiado grande. O limite é 10 MB.",
       );
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const bucket = supabaseAdmin.storage.from(MEDIA_BUCKET);
 
-    const path = `rascunhos/${data.draftId}/${crypto.randomUUID()}.${extensionFor(
-      data.fileName,
-      data.mimeType,
-    )}`;
+    const { data: existing, error: listError } = await bucket.list(`rascunhos/${data.draftId}`);
+    if (listError) throw new Error("Não foi possível preparar o carregamento do ficheiro.");
+    if ((existing ?? []).length >= MAX_DRAFT_OBJECTS) {
+      throw new Error("Já juntou demasiados ficheiros a esta participação.");
+    }
 
-    const { data: signed, error } = await supabaseAdmin.storage
-      .from(MEDIA_BUCKET)
-      .createSignedUploadUrl(path);
-
+    const { data: signed, error } = await bucket.createSignedUploadUrl(
+      `rascunhos/${data.draftId}/${crypto.randomUUID()}.${extension}`,
+    );
     if (error || !signed) {
       throw new Error("Não foi possível preparar o carregamento do ficheiro.");
     }
+    return { path: signed.path, token: signed.token, type };
+  });
 
-    return {
-      path: signed.path,
-      token: signed.token,
-      type: isVideo ? ("video" as const) : ("image" as const),
-    };
+const removeSchema = z.object({ path: z.string().regex(DRAFT_PATH) });
+
+/** Apaga um ficheiro que o participante retirou antes de enviar. */
+export const removeDraftMedia = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => parseInput(removeSchema, input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.storage.from(MEDIA_BUCKET).remove([data.path]);
+    return { ok: true };
   });

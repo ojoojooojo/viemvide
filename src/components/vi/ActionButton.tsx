@@ -11,8 +11,7 @@ const actionButtonVariants = cva(
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
         accent: "bg-accent text-accent-foreground hover:bg-accent/90",
-        secondary:
-          "border border-border bg-card text-foreground hover:bg-secondary",
+        secondary: "border border-border bg-card text-foreground hover:bg-secondary",
         quiet: "text-foreground hover:bg-secondary",
       },
       size: {
@@ -25,8 +24,7 @@ const actionButtonVariants = cva(
 );
 
 export interface ActionButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof actionButtonVariants> {
+  extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof actionButtonVariants> {
   asChild?: boolean;
 }
 

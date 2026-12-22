@@ -5,9 +5,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, MapPin } from "lucide-react";
 
 import { PageShell } from "@/components/vi/PageShell";
+import { canonical } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { CATEGORY_LABELS } from "@/lib/occurrences.functions";
+import { categoryName } from "@/lib/categories";
 import { listPublicOccurrences } from "@/lib/public-occurrences.functions";
 
 const OccurrencesMap = lazy(() => import("@/components/vi/OccurrencesMap"));
@@ -27,6 +28,7 @@ export const Route = createFileRoute("/mapa")({
         content: "Participações públicas comunicadas em Castelo de Vide.",
       },
     ],
+    links: [canonical("/mapa")],
   }),
   component: MapaPage,
 });
@@ -42,6 +44,7 @@ function formatDate(value: string) {
   return new Date(value).toLocaleDateString("pt-PT", {
     day: "2-digit",
     month: "long",
+    timeZone: "Europe/Lisbon",
     year: "numeric",
   });
 }
@@ -69,8 +72,7 @@ function MapaPage() {
     <PageShell title="Mapa" back={{ to: "/", label: "Início" }}>
       <h1 className="text-2xl font-bold text-foreground">Mapa de participações</h1>
       <p className="mt-2 text-base text-muted-foreground">
-        Localização, categoria, data e descrição das participações públicas dos últimos seis
-        meses.
+        Localização, categoria, data e descrição das participações públicas dos últimos seis meses.
       </p>
 
       {availableCategories.length > 1 ? (
@@ -83,13 +85,13 @@ function MapaPage() {
                 type="button"
                 onClick={() => setCategory(value)}
                 aria-pressed={active}
-                className={`rounded-full border px-3 py-1.5 text-sm font-medium transition-colors ${
+                className={`min-h-[44px] rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {value === "todas" ? "Todas" : (CATEGORY_LABELS[value] ?? value)}
+                {value === "todas" ? "Todas" : categoryName(value)}
               </button>
             );
           })}
@@ -128,12 +130,14 @@ function MapaPage() {
                 <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
-                    {CATEGORY_LABELS[item.category] ?? item.category}
+                    {categoryName(item.category)}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     {formatDate(item.createdAt)} · {item.publicId}
                   </p>
-                  <p className="mt-2 text-sm text-foreground">{item.description}</p>
+                  <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">
+                    {item.description}
+                  </p>
                 </div>
               </div>
             </li>

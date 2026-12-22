@@ -1,42 +1,40 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { ClientOnly, createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ClientOnly } from "@tanstack/react-router";
-import { Camera, Loader2, MapPin, Trash2 } from "lucide-react";
+import { Check, Copy, Loader2 } from "lucide-react";
+import { z } from "zod";
 
 import { PageShell } from "@/components/vi/PageShell";
+import { canonical } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StepProgress, StepCard } from "@/components/vi/StepProgress";
-import { CategoryPicker, categoryLabel } from "@/components/vi/CategoryPicker";
+import { CategoryPicker } from "@/components/vi/CategoryPicker";
 import { TextField, TextAreaField } from "@/components/vi/Field";
 import { SummaryList } from "@/components/vi/SummaryList";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { supabase } from "@/integrations/supabase/client";
+import { MediaPicker } from "@/components/vi/MediaPicker";
+import { useMediaUpload } from "@/hooks/use-media-upload";
+import { categoryName, type CategoryId } from "@/lib/categories";
+import { userMessage } from "@/lib/errors";
 import { resolveParish, type ParishResult } from "@/lib/parishes.functions";
-import {
-  ALLOWED_IMAGE_TYPES,
-  ALLOWED_VIDEO_TYPES,
-  MAX_FILES,
-  MEDIA_BUCKET,
-  createMediaUploadUrl,
-} from "@/lib/media.functions";
-import {
-  submitOccurrence,
-  type SubmitOccurrenceResult,
-} from "@/lib/occurrences.functions";
+import { submitOccurrence, type SubmitOccurrenceResult } from "@/lib/occurrences.functions";
 import { Turnstile } from "@/components/vi/Turnstile";
 import type { LatLng } from "@/components/vi/LocationMap";
 
 const LocationMap = lazy(() => import("@/components/vi/LocationMap"));
 
+const searchSchema = z.object({
+  passo: z.number().int().min(1).max(6).optional().catch(undefined),
+});
+
 export const Route = createFileRoute("/participar")({
+  validateSearch: (search: Record<string, unknown>) => searchSchema.parse(search),
   head: () => ({
     meta: [
       { title: "Participar — Vi" },
       {
         name: "description",
-        content:
-          "Comunique em poucos passos um problema no espaço público de Castelo de Vide.",
+        content: "Comunique em poucos passos um problema no espaço público de Castelo de Vide.",
       },
       { property: "og:title", content: "Participar — Vi" },
       {
@@ -44,8 +42,8 @@ export const Route = createFileRoute("/participar")({
         content: "Diga onde é e o que se passa. A Vi envia à entidade destinatária.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
     ],
+    links: [canonical("/participar")],
   }),
   component: ParticiparPage,
 });
@@ -59,50 +57,56 @@ const STEPS = [
   "Revisão",
 ] as const;
 
-type UploadedFile = {
-  path: string;
-  type: "image" | "video";
-  name: string;
-};
-
 const MapFallback = (
   <div className="flex h-64 w-full items-center justify-center rounded-xl border border-border bg-stone-warm/40 text-sm text-muted-foreground">
     A carregar o mapa…
   </div>
 );
 
+type ErrorField = "location" | "category" | "description" | "name" | "email";
+
+const isEmail = (value: string) => z.string().email().safeParse(value.trim()).success;
+
 function ParticiparPage() {
+  const router = useRouter();
+  const navigate = Route.useNavigate();
+  const { passo = 1 } = Route.useSearch();
   const [draftId] = useState(() => crypto.randomUUID());
-  const [step, setStep] = useState(0);
+
+  // Passo no endereço, para o botão de retroceder do telemóvel funcionar. Nunca
+  // passa do último passo a que se chegou (ex.: depois de actualizar a página).
+  const [reached, setReached] = useState(0);
+  const step = Math.min(passo - 1, reached);
+  const stepRef = useRef<HTMLDivElement>(null);
+  const previousStep = useRef(step);
 
   // Localização
   const [coords, setCoords] = useState<LatLng | null>(null);
-  const [geoState, setGeoState] = useState<"a-obter" | "obtida" | "indisponivel">("a-obter");
-  const [confirmed, setConfirmed] = useState(false);
+  const [geoState, setGeoState] = useState<"a-obter" | "obtida" | "aproximada" | "indisponivel">(
+    "a-obter",
+  );
+  const chosenByHand = useRef(false);
   const [parish, setParish] = useState<ParishResult | null>(null);
   const [parishLoading, setParishLoading] = useState(false);
   const [parishError, setParishError] = useState<string>();
 
   // Restantes passos
-  const [category, setCategory] = useState<string>();
+  const [category, setCategory] = useState<CategoryId>();
   const [description, setDescription] = useState("");
-  const [descriptionError, setDescriptionError] = useState<string>();
-  const [files, setFiles] = useState<UploadedFile[]>([]);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string>();
+  const media = useMediaUpload(draftId);
+  const { files, uploading } = media;
   const [wantsFollowUp, setWantsFollowUp] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [emailError, setEmailError] = useState<string>();
+  const [errors, setErrors] = useState<Partial<Record<ErrorField, string>>>({});
 
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
   const [result, setResult] = useState<SubmitOccurrenceResult | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const checkParish = useServerFn(resolveParish);
-  const requestUploadUrl = useServerFn(createMediaUploadUrl);
   const sendOccurrence = useServerFn(submitOccurrence);
 
   const handleSubmit = async () => {
@@ -117,19 +121,20 @@ function ParticiparPage() {
           description: description.trim(),
           latitude: coords.latitude,
           longitude: coords.longitude,
-          media: files.map((file) => ({ path: file.path, type: file.type })),
-          ...(wantsFollowUp && name.trim() ? { participantName: name.trim() } : {}),
-          ...(wantsFollowUp && email.trim() ? { participantEmail: email.trim() } : {}),
+          media: files.map((file) => ({ path: file.path })),
+          ...(wantsFollowUp
+            ? { participantName: name.trim(), participantEmail: email.trim() }
+            : {}),
           ...(turnstileToken ? { turnstileToken } : {}),
         },
       });
       setResult(response);
+      window.scrollTo(0, 0);
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível enviar a ocorrência. Tente novamente.",
-      );
+      setSubmitError(userMessage(error, "Não foi possível enviar a ocorrência. Tente novamente."));
+      // Cada verificação anti-spam só serve uma vez: pedir outra
+      setTurnstileToken(null);
+      setAttempt((current) => current + 1);
     } finally {
       setSubmitting(false);
     }
@@ -142,124 +147,98 @@ function ParticiparPage() {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        // Uma resposta tardia do GPS nunca substitui o ponto que a pessoa escolheu
+        if (chosenByHand.current) return;
         setCoords({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
         });
-        setGeoState("obtida");
+        setParish(null);
+        setGeoState(position.coords.accuracy > 100 ? "aproximada" : "obtida");
       },
       () => setGeoState("indisponivel"),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   }, []);
 
-  const confirmLocation = useCallback(async () => {
+  useEffect(() => {
+    if (previousStep.current === step) return;
+    previousStep.current = step;
+    window.scrollTo(0, 0);
+    stepRef.current?.focus({ preventScroll: true });
+  }, [step]);
+
+  const chooseLocation = (value: LatLng) => {
+    chosenByHand.current = true;
+    setCoords(value);
+    setParish(null);
+    setParishError(undefined);
+    setErrors({});
+  };
+
+  const confirmLocation = async () => {
     if (!coords) return;
+    chosenByHand.current = true;
     setParishLoading(true);
     setParishError(undefined);
+    setErrors({});
     try {
-      const result = await checkParish({ data: coords });
-      setParish(result);
-      setConfirmed(true);
+      setParish(await checkParish({ data: coords }));
     } catch {
       setParishError("Não foi possível verificar a localização. Tente novamente.");
     } finally {
       setParishLoading(false);
     }
-  }, [checkParish, coords]);
-
-  const resetLocation = () => {
-    setConfirmed(false);
-    setParish(null);
-    setParishError(undefined);
   };
 
-  const handleFiles = async (selected: FileList | null) => {
-    if (!selected || selected.length === 0) return;
-    setUploadError(undefined);
-    setUploading(true);
-    try {
-      for (const file of Array.from(selected)) {
-        if (files.length + 1 > MAX_FILES) {
-          setUploadError(`Pode juntar até ${MAX_FILES} ficheiros.`);
-          break;
-        }
-        const signed = await requestUploadUrl({
-          data: {
-            draftId,
-            fileName: file.name,
-            mimeType: file.type,
-            size: file.size,
-          },
-        });
-        const { error } = await supabase.storage
-          .from(MEDIA_BUCKET)
-          .uploadToSignedUrl(signed.path, signed.token, file);
-        if (error) throw new Error(error.message);
-        setFiles((current) => [
-          ...current,
-          { path: signed.path, type: signed.type, name: file.name },
-        ]);
-      }
-    } catch (error) {
-      setUploadError(
-        error instanceof Error
-          ? error.message
-          : "Não foi possível juntar o ficheiro. Tente novamente.",
-      );
-    } finally {
-      setUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
-    }
-  };
-
-  const removeFile = (path: string) => {
-    setFiles((current) => current.filter((file) => file.path !== path));
-  };
-
-  const locationReady = confirmed && parish?.status === "abrangida";
   const isLast = step === STEPS.length - 1;
 
-  const canContinue = (() => {
-    if (step === 0) return locationReady;
-    if (step === 1) return Boolean(category);
-    if (step === 2) return description.trim().length >= 10;
-    if (step === 3) return !uploading;
-    if (step === 4)
-      return !wantsFollowUp || (name.trim().length > 1 && /\S+@\S+\.\S+/.test(email));
-    return false;
-  })();
+  const findErrors = (): Partial<Record<ErrorField, string>> => {
+    if (step === 0 && parish?.status !== "abrangida") {
+      return {
+        location: coords
+          ? "Confirme primeiro o local, com o botão “Sim, é aqui”."
+          : "Indique primeiro o local no mapa.",
+      };
+    }
+    if (step === 1 && !category) return { category: "Escolha uma categoria." };
+    if (step === 2 && description.trim().length < 10) {
+      return { description: "Escreva pelo menos uma frase a descrever o problema." };
+    }
+    if (step === 4 && wantsFollowUp) {
+      return {
+        ...(name.trim().length < 2 ? { name: "Indique o seu nome." } : {}),
+        ...(isEmail(email)
+          ? {}
+          : { email: "Indique um email válido para receber a ligação de acompanhamento." }),
+      };
+    }
+    return {};
+  };
 
   const goNext = () => {
-    if (step === 2 && description.trim().length < 10) {
-      setDescriptionError("Escreva pelo menos uma frase a descrever o problema.");
-      return;
-    }
-    if (step === 4 && wantsFollowUp && !/\S+@\S+\.\S+/.test(email)) {
-      setEmailError("Indique um email válido para receber a ligação de acompanhamento.");
-      return;
-    }
-    setDescriptionError(undefined);
-    setEmailError(undefined);
-    setStep((current) => Math.min(current + 1, STEPS.length - 1));
+    const found = findErrors();
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+    setReached((current) => Math.max(current, step + 1));
+    void navigate({ search: { passo: step + 2 }, resetScroll: false });
   };
 
   if (result) {
     return (
-      <PageShell title="Ocorrência enviada" back={{ to: "/", label: "Início" }}>
-        <StepCard
-          title="A sua ocorrência foi registada"
-          help="A ocorrência foi enviada directamente à entidade destinatária."
-        >
+      <PageShell
+        title={result.emailSent ? "Ocorrência enviada" : "Ocorrência registada"}
+        back={{ to: "/", label: "Início" }}
+      >
+        <h1 className="sr-only">A sua ocorrência foi registada</h1>
+        <StepCard title="A sua ocorrência foi registada">
           <p className="text-sm text-muted-foreground">Identificador da ocorrência</p>
-          <p className="font-display text-4xl font-extrabold tracking-tight">
-            {result.publicId}
-          </p>
+          <p className="font-display text-4xl font-extrabold tracking-tight">{result.publicId}</p>
 
           <SummaryList
             items={[
               { label: "Freguesia", value: result.parish },
-              { label: "Categoria", value: categoryLabel(category) ?? "—" },
+              { label: "Categoria", value: category ? categoryName(category) : "—" },
               {
                 label: "Entidade destinatária",
                 value: result.authorities.join(", ") || "—",
@@ -273,25 +252,24 @@ function ParticiparPage() {
             </StatusMessage>
           ) : (
             <StatusMessage tone="aviso" title="Comunicação por enviar">
-              A ocorrência ficou registada com o identificador {result.publicId}, mas a
-              comunicação à entidade destinatária ainda não foi enviada. Fica guardada e será
-              enviada mais tarde.
+              A ocorrência ficou registada com o identificador {result.publicId}, mas a comunicação
+              à entidade destinatária ainda não foi enviada. Fica guardada e a Vi volta a tentar.
             </StatusMessage>
           )}
 
-          {wantsFollowUp && email ? (
-            <StatusMessage tone="info" title="Pode acompanhar esta ocorrência">
-              Guardámos o seu contacto apenas para esta ocorrência. Pode acompanhá-la através da
-              ligação privada abaixo — não é publicada no mapa.
+          {result.mediaFailed > 0 ? (
+            <StatusMessage tone="aviso" title="Ficheiros em falta">
+              {result.mediaFailed === 1
+                ? "Não foi possível juntar um dos ficheiros."
+                : `Não foi possível juntar ${result.mediaFailed} ficheiros.`}
             </StatusMessage>
           ) : null}
 
-          {wantsFollowUp && email ? (
-            <ActionButton asChild variant="primary">
-              <Link to="/ocorrencia/$token" params={{ token: result.followUpToken }}>
-                Acompanhar a ocorrência
-              </Link>
-            </ActionButton>
+          {wantsFollowUp ? (
+            <FollowUpLink
+              token={result.followUpToken}
+              sentTo={result.linkEmailSent ? email : null}
+            />
           ) : null}
 
           <ActionButton asChild variant="secondary">
@@ -304,18 +282,24 @@ function ParticiparPage() {
 
   return (
     <PageShell title="Participar" back={{ to: "/", label: "Início" }}>
+      <h1 className="sr-only">Participar</h1>
       <StepProgress steps={STEPS} current={step} />
 
-      <div className="mt-6">
+      <div
+        ref={stepRef}
+        tabIndex={-1}
+        role="group"
+        aria-label={`Passo ${step + 1} de ${STEPS.length}: ${STEPS[step]}`}
+        className="mt-6 focus:outline-none"
+      >
         {step === 0 ? (
           <StepCard
             title="O problema está aqui?"
             help="Confirme o ponto no mapa. A Vi identifica a freguesia por si."
           >
-            {geoState === "a-obter" ? (
+            {geoState === "a-obter" && !coords ? (
               <StatusMessage tone="info" title="A obter a sua localização…">
-                Se o telemóvel pedir autorização, aceite para colocarmos o marcador no sítio
-                certo.
+                Se o telemóvel pedir autorização, aceite para colocarmos o marcador no sítio certo.
               </StatusMessage>
             ) : null}
 
@@ -325,15 +309,15 @@ function ParticiparPage() {
               </StatusMessage>
             ) : null}
 
+            {geoState === "aproximada" && !parish ? (
+              <StatusMessage tone="aviso" title="Localização aproximada">
+                O telemóvel não indicou o sítio exacto. Ajuste o marcador antes de confirmar.
+              </StatusMessage>
+            ) : null}
+
             <ClientOnly fallback={MapFallback}>
               <Suspense fallback={MapFallback}>
-                <LocationMap
-                  value={coords}
-                  onChange={(value) => {
-                    setCoords(value);
-                    resetLocation();
-                  }}
-                />
+                <LocationMap value={coords} onChange={chooseLocation} />
               </Suspense>
             </ClientOnly>
 
@@ -347,27 +331,27 @@ function ParticiparPage() {
               </StatusMessage>
             ) : null}
 
-            {confirmed && parish?.status === "abrangida" ? (
+            {parish?.status === "abrangida" ? (
               <StatusMessage tone="sucesso" title={`Freguesia: ${parish.parish}`}>
                 A localização está confirmada. Pode continuar.
               </StatusMessage>
             ) : null}
 
-            {confirmed && parish?.status === "fora-de-ambito" ? (
+            {parish?.status === "fora-de-ambito" ? (
               <StatusMessage tone="aviso" title="Local não abrangido pela Vi">
-                Este ponto fica em {parish.parish}, que não está abrangida pela Vi. Pode corrigir
-                a localização no mapa.
+                Este ponto fica em {parish.parish}, que não está abrangida pela Vi. Pode corrigir a
+                localização no mapa.
               </StatusMessage>
             ) : null}
 
-            {confirmed && parish?.status === "fora-do-concelho" ? (
+            {parish?.status === "fora-do-concelho" ? (
               <StatusMessage tone="aviso" title="Fora do concelho">
                 A Vi destina-se a ocorrências no concelho de Castelo de Vide. Pode corrigir a
                 localização no mapa.
               </StatusMessage>
             ) : null}
 
-            {!confirmed ? (
+            {!parish ? (
               <ActionButton
                 variant="primary"
                 onClick={() => void confirmLocation()}
@@ -382,10 +366,11 @@ function ParticiparPage() {
                 )}
               </ActionButton>
             ) : (
-              <ActionButton variant="secondary" onClick={resetLocation}>
+              <ActionButton variant="secondary" onClick={() => setParish(null)}>
                 Ajustar localização
               </ActionButton>
             )}
+            <FieldError message={errors.location} />
           </StepCard>
         ) : null}
 
@@ -394,7 +379,15 @@ function ParticiparPage() {
             title="Que tipo de problema é?"
             help="Escolha a opção mais próxima. Se tiver dúvidas, escolha “Outro”."
           >
-            <CategoryPicker value={category} onChange={setCategory} legend="Categorias" />
+            <CategoryPicker
+              value={category}
+              onChange={(value) => {
+                setCategory(value);
+                setErrors({});
+              }}
+              legend="Categorias"
+            />
+            <FieldError message={errors.category} />
           </StepCard>
         ) : null}
 
@@ -406,14 +399,18 @@ function ParticiparPage() {
             <TextAreaField
               label="Descrição"
               value={description}
-              error={descriptionError}
+              error={errors.description}
               onChange={(event) => {
                 setDescription(event.target.value);
-                setDescriptionError(undefined);
+                setErrors({});
               }}
               maxLength={2000}
               placeholder="O passeio está obstruído por vegetação, impedindo a passagem de peões. Solicito a limpeza e corte da vegetação."
             />
+            <StatusMessage tone="aviso" title="Esta descrição fica pública no mapa">
+              Não escreva nomes, contactos, matrículas nem outros dados pessoais, seus ou de outras
+              pessoas.
+            </StatusMessage>
           </StepCard>
         ) : null}
 
@@ -422,59 +419,12 @@ function ParticiparPage() {
             title="Fotografias ou vídeo"
             help="Ajuda a entidade a perceber o problema. É opcional."
           >
-            <input
-              ref={fileInputRef}
-              type="file"
-              className="sr-only"
-              multiple
-              accept={[...ALLOWED_IMAGE_TYPES, ...ALLOWED_VIDEO_TYPES].join(",")}
-              onChange={(event) => void handleFiles(event.target.files)}
-            />
-            <ActionButton
-              variant="secondary"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploading || files.length >= MAX_FILES}
-            >
-              {uploading ? (
-                <>
-                  <Loader2 aria-hidden="true" className="animate-spin" /> A juntar ficheiro…
-                </>
-              ) : (
-                <>
-                  <Camera aria-hidden="true" /> Juntar fotografia ou vídeo
-                </>
-              )}
-            </ActionButton>
-
-            {files.length > 0 ? (
-              <ul className="space-y-2">
-                {files.map((file) => (
-                  <li
-                    key={file.path}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card p-3"
-                  >
-                    <span className="truncate text-sm font-medium">{file.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => removeFile(file.path)}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 text-sm font-semibold text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                      <Trash2 aria-hidden="true" className="size-4" /> Remover
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {uploadError ? (
-              <StatusMessage tone="erro" title="Ficheiro não aceite">
-                {uploadError}
-              </StatusMessage>
-            ) : null}
+            <MediaPicker media={media} />
 
             <StatusMessage tone="info" title="As fotografias não são públicas">
               Os ficheiros ficam guardados de forma privada e são enviados apenas à entidade
-              destinatária. Fotografias até 10 MB, vídeos até 50 MB.
+              destinatária. As fotografias seguem sem os dados ocultos do telemóvel, como o local e
+              o modelo. Os vídeos (até 50 MB) seguem como estão.
             </StatusMessage>
           </StepCard>
         ) : null}
@@ -488,33 +438,43 @@ function ParticiparPage() {
               <input
                 type="checkbox"
                 checked={wantsFollowUp}
-                onChange={(event) => setWantsFollowUp(event.target.checked)}
+                onChange={(event) => {
+                  setWantsFollowUp(event.target.checked);
+                  setErrors({});
+                }}
                 className="size-5 accent-[var(--color-primary)]"
               />
-              <span className="text-base font-semibold">
-                Sim, quero acompanhar esta ocorrência
-              </span>
+              <span className="text-base font-semibold">Sim, quero acompanhar esta ocorrência</span>
             </label>
 
             {wantsFollowUp ? (
               <>
                 <p className="rounded-xl border border-border bg-secondary p-4 text-sm font-medium">
-                  Os seus dados são utilizados apenas para esta ocorrência e não são publicados.
+                  Os seus dados são utilizados apenas para esta ocorrência e não são publicados. O
+                  nome e o email seguem para a entidade destinatária, para lhe poder responder.
                 </p>
                 <TextField
                   label="Nome"
                   value={name}
-                  onChange={(event) => setName(event.target.value)}
+                  autoComplete="name"
+                  maxLength={120}
+                  error={errors.name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    setErrors({});
+                  }}
                   placeholder="O seu nome"
                 />
                 <TextField
                   label="Email"
                   type="email"
                   value={email}
-                  error={emailError}
+                  autoComplete="email"
+                  maxLength={200}
+                  error={errors.email}
                   onChange={(event) => {
                     setEmail(event.target.value);
-                    setEmailError(undefined);
+                    setErrors({});
                   }}
                   placeholder="nome@exemplo.pt"
                 />
@@ -535,7 +495,7 @@ function ParticiparPage() {
           >
             <SummaryList
               items={[
-                { label: "Categoria", value: categoryLabel(category) ?? "—" },
+                { label: "Categoria", value: category ? categoryName(category) : "—" },
                 {
                   label: "Descrição",
                   value: <span className="whitespace-pre-wrap">{description}</span>,
@@ -559,13 +519,15 @@ function ParticiparPage() {
                 },
                 {
                   label: "Acompanhamento",
-                  value: wantsFollowUp
-                    ? `Sim — ${name} (${email})`
-                    : "Sem identificação",
+                  value: wantsFollowUp ? `Sim — ${name} (${email})` : "Sem identificação",
                 },
               ]}
             />
-            <Turnstile onToken={setTurnstileToken} />
+            <p className="text-sm text-muted-foreground">
+              Ao enviar, a categoria, a descrição, a data e o local ficam visíveis no mapa público
+              durante seis meses.
+            </p>
+            <Turnstile key={attempt} onToken={setTurnstileToken} />
             {submitError ? (
               <StatusMessage tone="erro" title="Não foi possível enviar">
                 {submitError}
@@ -587,7 +549,7 @@ function ParticiparPage() {
             )}
           </ActionButton>
         ) : (
-          <ActionButton variant="accent" onClick={goNext} disabled={!canContinue}>
+          <ActionButton variant="accent" onClick={goNext} disabled={step === 3 && uploading}>
             Continuar
           </ActionButton>
         )}
@@ -595,7 +557,8 @@ function ParticiparPage() {
         {step > 0 ? (
           <ActionButton
             variant="secondary"
-            onClick={() => setStep((current) => Math.max(current - 1, 0))}
+            onClick={() => router.history.back()}
+            disabled={submitting}
           >
             Voltar atrás
           </ActionButton>
@@ -604,13 +567,54 @@ function ParticiparPage() {
             <Link to="/">Cancelar</Link>
           </ActionButton>
         )}
-
-        {step === 0 && !coords && geoState === "indisponivel" ? (
-          <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <MapPin aria-hidden="true" className="size-4" /> Toque no mapa para indicar o local.
-          </p>
-        ) : null}
       </div>
     </PageShell>
+  );
+}
+
+function FieldError({ message }: { message?: string | undefined }) {
+  return message ? (
+    <p role="alert" className="text-sm font-medium text-destructive">
+      {message}
+    </p>
+  ) : null;
+}
+
+function FollowUpLink({ token, sentTo }: { token: string; sentTo: string | null }) {
+  const [copied, setCopied] = useState(false);
+  const url = `${window.location.origin}/ocorrencia/${token}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <StatusMessage tone="info" title="Guarde a ligação para acompanhar">
+        {sentTo
+          ? `Enviámos a ligação privada para ${sentTo}. Se não a encontrar, veja no correio não solicitado.`
+          : "Não foi possível enviar-lhe a ligação por email. Copie-a agora: não a conseguimos recuperar depois."}
+      </StatusMessage>
+      <TextField
+        label="Ligação privada"
+        value={url}
+        readOnly
+        onFocus={(event) => event.target.select()}
+      />
+      <ActionButton variant="primary" onClick={() => void copy()}>
+        {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+        <span aria-live="polite">{copied ? "Ligação copiada" : "Copiar ligação"}</span>
+      </ActionButton>
+      <ActionButton asChild variant="secondary">
+        <Link to="/ocorrencia/$token" params={{ token }}>
+          Acompanhar a ocorrência
+        </Link>
+      </ActionButton>
+    </>
   );
 }

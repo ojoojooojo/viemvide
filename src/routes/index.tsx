@@ -3,6 +3,7 @@ import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
 import { ViMark } from "@/components/vi/ViLogo";
+import { canonical } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -20,14 +21,13 @@ export const Route = createFileRoute("/")({
         content:
           "Comunique problemas no espaço público de Castelo de Vide, em segundos. Simples, anónimo e independente.",
       },
-      { name: "twitter:card", content: "summary" },
       { name: "twitter:title", content: "Vi — Viu um problema? Vi." },
       {
         name: "twitter:description",
-        content:
-          "Comunique problemas no espaço público de Castelo de Vide, em segundos.",
+        content: "Comunique problemas no espaço público de Castelo de Vide, em segundos.",
       },
     ],
+    links: [canonical("/")],
   }),
   component: Index,
 });
@@ -64,20 +64,20 @@ function Index() {
         </div>
 
         {/* 2. O que é a Vi? */}
-        <section aria-labelledby="o-que-e-a-vi" className="border-t border-border bg-card px-5 py-10">
-          <h2
-            id="o-que-e-a-vi"
-            className="text-xl font-bold tracking-tight text-foreground"
-          >
+        <section
+          aria-labelledby="o-que-e-a-vi"
+          className="border-t border-border bg-card px-5 py-10"
+        >
+          <h2 id="o-que-e-a-vi" className="text-xl font-bold tracking-tight text-foreground">
             O que é a Vi?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
-            A Vi é uma forma simples de comunicar problemas no espaço público — iluminação
-            avariada, lixo na rua, calçada danificada — directamente às entidades responsáveis.
+            A Vi é uma forma simples de comunicar problemas no espaço público — iluminação avariada,
+            lixo na rua, calçada danificada — directamente às entidades responsáveis.
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Diga onde está e o que se passa. A Vi identifica a freguesia e envia a sua
-            participação à entidade competente. Não tem de saber quem trata do assunto.
+            Diga onde está e o que se passa. A Vi identifica a freguesia e envia a sua participação
+            à entidade competente. Não tem de saber quem trata do assunto.
           </p>
         </section>
 
@@ -86,20 +86,15 @@ function Index() {
           aria-labelledby="como-funciona"
           className="border-t border-border bg-background px-5 py-10"
         >
-          <h2
-            id="como-funciona"
-            className="text-xl font-bold tracking-tight text-foreground"
-          >
+          <h2 id="como-funciona" className="text-xl font-bold tracking-tight text-foreground">
             Como funciona?
           </h2>
           <ol className="mt-5 space-y-4">
             {[
               <>Indica onde está o problema.</>,
               <>Escolhe a categoria e descreve o que se passa.</>,
-              <>
-                A Vi envia a participação directamente à entidade responsável.
-              </>,
-              <>Se quiser, acompanha a situação através de um link privado.</>,
+              <>A Vi envia a participação directamente à entidade responsável.</>,
+              <>Se quiser, acompanha a situação através de uma ligação privada.</>,
             ].map((step, index) => (
               <li key={index} className="flex gap-4">
                 <span
@@ -119,10 +114,7 @@ function Index() {
           aria-labelledby="privacidade"
           className="border-t border-border bg-lime-wash px-5 py-10"
         >
-          <h2
-            id="privacidade"
-            className="text-xl font-bold tracking-tight text-foreground"
-          >
+          <h2 id="privacidade" className="text-xl font-bold tracking-tight text-foreground">
             Privacidade
           </h2>
           <ul className="mt-5 space-y-4 text-base leading-relaxed text-foreground">
@@ -136,13 +128,16 @@ function Index() {
             <li className="flex gap-3">
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
               <span>
-                Só se pedir para acompanhar é que fornece nome e email. Os seus dados são
-                utilizados apenas para essa ocorrência e não são publicados.
+                Só se pedir para acompanhar é que fornece nome e email. Os seus dados são utilizados
+                apenas para essa ocorrência e não são publicados.
               </span>
             </li>
             <li className="flex gap-3">
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-              <span>Os dados pessoais nunca aparecem no mapa público.</span>
+              <span>
+                Os dados pessoais nunca aparecem no mapa público. O mapa mostra a categoria, a
+                descrição, a data e o local.
+              </span>
             </li>
           </ul>
         </section>
@@ -152,15 +147,12 @@ function Index() {
           aria-labelledby="independencia"
           className="border-t border-border bg-background px-5 py-10"
         >
-          <h2
-            id="independencia"
-            className="text-xl font-bold tracking-tight text-foreground"
-          >
+          <h2 id="independencia" className="text-xl font-bold tracking-tight text-foreground">
             Independência
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
-            A Vi é um projecto independente. Não é um canal oficial da autarquia nem
-            substitui os canais oficiais do município.
+            A Vi é um projecto independente. Não é um canal oficial da autarquia nem substitui os
+            canais oficiais do município.
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             É uma ferramenta cívica que envia as participações directamente às entidades

@@ -3,7 +3,8 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
 import type { PublicOccurrence } from "@/lib/public-occurrences.functions";
-import { CATEGORY_LABELS } from "@/lib/occurrences.functions";
+import { categoryName } from "@/lib/categories";
+import { TILE_ATTRIBUTION, TILE_URL } from "@/components/vi/map-tiles";
 
 const CASTELO_DE_VIDE: [number, number] = [39.4157, -7.4562];
 
@@ -44,9 +45,9 @@ export default function OccurrencesMap({ items }: { items: PublicOccurrence[] })
       zoomControl: false,
     });
     L.control.zoom({ zoomInTitle: "Aproximar", zoomOutTitle: "Afastar" }).addTo(map);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    L.tileLayer(TILE_URL, {
       maxZoom: 19,
-      attribution: "© OpenStreetMap",
+      attribution: TILE_ATTRIBUTION,
     }).addTo(map);
 
     layerRef.current = L.layerGroup().addTo(map);
@@ -75,12 +76,15 @@ export default function OccurrencesMap({ items }: { items: PublicOccurrence[] })
       });
       const popup = `
         <div style="min-width:180px;max-width:240px">
-          <strong>${escapeHtml(CATEGORY_LABELS[item.category] ?? item.category)}</strong>
+          <strong>${escapeHtml(categoryName(item.category))}</strong>
           <div style="opacity:.75;margin:2px 0 6px">${escapeHtml(date)}</div>
           <div>${escapeHtml(item.description)}</div>
           <div style="opacity:.75;margin-top:6px">${escapeHtml(item.publicId)}</div>
         </div>`;
-      L.marker([item.latitude, item.longitude], { icon: markerIcon, alt: item.publicId })
+      L.marker([item.latitude, item.longitude], {
+        icon: markerIcon,
+        alt: `${categoryName(item.category)}, ${item.publicId}`,
+      })
         .bindPopup(popup)
         .addTo(layer);
       points.push([item.latitude, item.longitude]);

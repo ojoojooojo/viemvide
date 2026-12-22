@@ -54,12 +54,7 @@ export function StepCard({
   className?: string;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-2xl border border-border bg-card p-5 shadow-sm",
-        className,
-      )}
-    >
+    <section className={cn("rounded-2xl border border-border bg-card p-5 shadow-sm", className)}>
       <h2 className="text-xl font-bold text-card-foreground">{title}</h2>
       {help ? <p className="mt-1.5 text-sm text-muted-foreground">{help}</p> : null}
       {children ? <div className="mt-5 space-y-4">{children}</div> : null}
