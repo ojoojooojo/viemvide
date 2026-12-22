@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   public: {
     Tables: {
@@ -24,6 +24,7 @@ export type Database = {
           name: string
           parishes: string[]
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           categories?: string[]
@@ -52,6 +53,7 @@ export type Database = {
           storage_path: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -93,6 +95,7 @@ export type Database = {
           sent_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           authority_id: string
           last_error?: string | null
@@ -150,6 +153,7 @@ export type Database = {
           public_id: string
           public_visible: boolean
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -183,21 +187,22 @@ export type Database = {
       parishes: {
         Row: {
           created_at: string
-          geometry: Json
+          geometry: NonNullable<Json>
           id: string
           in_scope: boolean
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          geometry: Json
+          geometry: NonNullable<Json>
           id?: string
           in_scope?: boolean
           name: string
         }
         Update: {
           created_at?: string
-          geometry?: Json
+          geometry?: NonNullable<Json>
           id?: string
           in_scope?: boolean
           name?: string
@@ -217,6 +222,7 @@ export type Database = {
           parish: string | null
           public_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string | null
