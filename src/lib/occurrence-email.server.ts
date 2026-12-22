@@ -1,4 +1,5 @@
 import { MEDIA_LINK_DAYS } from "@/lib/media.server";
+import { CONTACT_EMAIL } from "@/lib/site";
 
 /**
  * Enquanto o domínio não estiver verificado no Resend, o envio falha com um
@@ -325,4 +326,43 @@ Se não fez esta participação, ignore este email.</p>
 <p style="font-size:13px;color:#666">A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
   return sendViaResend(to, subject, text, html, `${data.publicId}:acompanhar`, null);
+}
+
+/**
+ * Avisa quem gere a Vi de cada ocorrência nova, com a ligação para a ocultar do
+ * mapa. Não inclui o nome nem o email do participante.
+ */
+export async function sendManagerNotice(data: {
+  publicId: string;
+  categoryLabel: string;
+  description: string;
+  parish: string;
+  delivered: boolean;
+  manageCode: string;
+}): Promise<SendResult> {
+  const to = process.env["VI_ADMIN_EMAIL"] ?? CONTACT_EMAIL;
+  const url = `${SITE_URL}/gerir/${data.manageCode}`;
+  const state = data.delivered
+    ? "Enviada à entidade destinatária."
+    : "ATENÇÃO: ainda não foi enviada à entidade. A Vi volta a tentar.";
+  const subject = `${data.delivered ? "Nova ocorrência" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  const text = [
+    state,
+    "",
+    "Descrição, tal como aparece no mapa público:",
+    data.description,
+    "",
+    "Ver ou ocultar do mapa:",
+    url,
+    "",
+    "Não reencaminhe este email: a ligação permite ocultar a ocorrência.",
+  ].join("\n");
+  const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
+<p><strong>${escapeHtml(data.publicId)}</strong> — ${escapeHtml(data.categoryLabel)} (${escapeHtml(data.parish)})<br>${escapeHtml(state)}</p>
+<p>Descrição, tal como aparece no mapa público:</p>
+<blockquote style="white-space:pre-wrap;border-left:3px solid #ccc;margin:0;padding-left:12px">${escapeHtml(data.description)}</blockquote>
+<p><a href="${escapeHtml(url)}">Ver ou ocultar do mapa</a></p>
+<p style="font-size:13px;color:#666">Não reencaminhe este email: a ligação permite ocultar a ocorrência.</p>
+</body></html>`;
+  return sendViaResend(to, subject, text, html, `${data.publicId}:gestao`, null);
 }

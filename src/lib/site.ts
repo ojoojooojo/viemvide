@@ -4,3 +4,6 @@ export const SITE_URL = "https://castelodevide.org";
 export function canonical(path: string) {
   return { rel: "canonical", href: `${SITE_URL}${path}` };
 }
+
+/** Contacto público da Vi. */
+export const CONTACT_EMAIL = "castelovidense@gmail.com";

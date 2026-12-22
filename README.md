@@ -25,13 +25,14 @@ bun run build
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Verificação anti-spam (definir as duas) | Recomendadas |
 | `VI_SENDER_DOMAIN` | Domínio do remetente; por omissão `castelodevide.org` | Não |
 | `VI_REPLY_TO` | Caixa real para respostas a participações anónimas | Não |
+| `VI_ADMIN_EMAIL` | Quem recebe o aviso de cada ocorrência; por omissão `castelovidense@gmail.com` | Não |
 | `VI_SITE_URL` | Endereço usado nos emails; por omissão `https://castelodevide.org` | Não |
 
 A Lovable define as três primeiras. Noutro alojamento têm de ser configuradas à mão.
 
 ## Tarefas comuns
 
-- **Ocultar uma ocorrência do mapa:** na tabela `occurrences`, pôr `public_visible` a `false`.
+- **Ocultar uma ocorrência do mapa:** abrir a ligação «Ver ou ocultar do mapa» do email de aviso.
 - **Mudar o email de uma entidade:** tabela `authorities`, coluna `email`.
 - **Envios falhados:** voltam a ser tentados depois do próximo envio bem-sucedido, durante 30 dias.
 - **Limites das freguesias:** os reais estão na tabela `parishes`. A migração inicial só tem

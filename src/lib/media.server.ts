@@ -74,3 +74,23 @@ export async function cleanOldDrafts() {
     }
   }
 }
+
+/** Apaga os ficheiros de ocorrências que já não existem na base de dados. */
+export async function cleanDeletedOccurrences() {
+  const bucket = supabaseAdmin.storage.from(MEDIA_BUCKET);
+  const { data: folders } = await bucket.list("ocorrencias", { limit: 100 });
+  const ids = (folders ?? []).map((folder) => folder.name);
+  if (ids.length === 0) return;
+  const { data: existing, error } = await supabaseAdmin
+    .from("occurrences")
+    .select("id")
+    .in("id", ids);
+  // Sem uma resposta segura da base de dados, não se apaga nada
+  if (error || !existing) return;
+  const known = new Set(existing.map((row) => row.id));
+  for (const id of ids.filter((value) => !known.has(value)).slice(0, 5)) {
+    const { data: objects } = await bucket.list(`ocorrencias/${id}`);
+    const paths = (objects ?? []).map((object) => `ocorrencias/${id}/${object.name}`);
+    if (paths.length > 0) await bucket.remove(paths);
+  }
+}

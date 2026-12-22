@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as ParticiparRouteImport } from './routes/participar'
+import { Route as GerirCodeRouteImport } from './routes/gerir.$code'
 import { Route as OcorrenciaTokenRouteImport } from './routes/ocorrencia.$token'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const ParticiparRoute = ParticiparRouteImport.update({
   path: '/participar',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GerirCodeRoute = GerirCodeRouteImport.update({
+  id: '/gerir/$code',
+  path: '/gerir/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OcorrenciaTokenRoute = OcorrenciaTokenRouteImport.update({
   id: '/ocorrencia/$token',
   path: '/ocorrencia/$token',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mapa': typeof MapaRoute
   '/participar': typeof ParticiparRoute
+  '/gerir/$code': typeof GerirCodeRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mapa': typeof MapaRoute
   '/participar': typeof ParticiparRoute
+  '/gerir/$code': typeof GerirCodeRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/mapa': typeof MapaRoute
   '/participar': typeof ParticiparRoute
+  '/gerir/$code': typeof GerirCodeRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/mapa' | '/participar' | '/ocorrencia/$token'
+  fullPaths:
+    '/' | '/mapa' | '/participar' | '/gerir/$code' | '/ocorrencia/$token'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/mapa' | '/participar' | '/ocorrencia/$token'
-  id: '__root__' | '/' | '/mapa' | '/participar' | '/ocorrencia/$token'
+  to: '/' | '/mapa' | '/participar' | '/gerir/$code' | '/ocorrencia/$token'
+  id:
+    | '__root__'
+    | '/'
+    | '/mapa'
+    | '/participar'
+    | '/gerir/$code'
+    | '/ocorrencia/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapaRoute: typeof MapaRoute
   ParticiparRoute: typeof ParticiparRoute
+  GerirCodeRoute: typeof GerirCodeRoute
   OcorrenciaTokenRoute: typeof OcorrenciaTokenRoute
 }
 
@@ -92,6 +109,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParticiparRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gerir/$code': {
+      id: '/gerir/$code'
+      path: '/gerir/$code'
+      fullPath: '/gerir/$code'
+      preLoaderRoute: typeof GerirCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ocorrencia/$token': {
       id: '/ocorrencia/$token'
       path: '/ocorrencia/$token'
@@ -106,6 +130,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapaRoute: MapaRoute,
   ParticiparRoute: ParticiparRoute,
+  GerirCodeRoute: GerirCodeRoute,
   OcorrenciaTokenRoute: OcorrenciaTokenRoute,
 }
 export const routeTree = rootRouteImport

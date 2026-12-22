@@ -59,11 +59,14 @@ export const submitOccurrence = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SubmitOccurrenceResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveParishFromCoords } = await import("@/lib/parish.server");
-    const { attachDraftMedia, cleanOldDrafts } = await import("@/lib/media.server");
+    const { attachDraftMedia, cleanDeletedOccurrences, cleanOldDrafts } =
+      await import("@/lib/media.server");
     const { verifyTurnstile } = await import("@/lib/turnstile.server");
     const { deliverOccurrence, retryPendingDeliveries } =
       await import("@/lib/occurrence-delivery.server");
-    const { sendFollowUpLinkEmail } = await import("@/lib/occurrence-email.server");
+    const { sendFollowUpLinkEmail, sendManagerNotice } =
+      await import("@/lib/occurrence-email.server");
+    const { createManageCode } = await import("@/lib/manage-link.server");
 
     await verifyTurnstile(data.turnstileToken);
 
@@ -102,7 +105,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
 
     const { data: occurrence } = await supabaseAdmin
       .from("occurrences")
-      .select("public_id, follow_up_token, parish, category, participant_email")
+      .select("public_id, follow_up_token, parish, category, description, participant_email")
       .eq("id", id)
       .maybeSingle();
     if (!occurrence) {
@@ -133,8 +136,18 @@ export const submitOccurrence = createServerFn({ method: "POST" })
         });
         linkEmailSent = result.sent;
       }
+      const notice = await sendManagerNotice({
+        publicId: occurrence.public_id,
+        categoryLabel: categoryName(occurrence.category),
+        description: occurrence.description,
+        parish: occurrence.parish,
+        delivered: delivery.emailSent,
+        manageCode: await createManageCode(id),
+      });
+      if (!notice.sent) console.error("Aviso de gestão:", notice.reason);
       if (delivery.emailSent) await retryPendingDeliveries(id);
       await cleanOldDrafts();
+      await cleanDeletedOccurrences();
     } catch (error) {
       console.error(error);
     }
