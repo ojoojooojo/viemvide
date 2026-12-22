@@ -247,7 +247,10 @@ export type Database = {
       }
     }
     Functions: {
-      [_ in never]: never
+      next_occurrence_public_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
