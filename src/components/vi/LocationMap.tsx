@@ -10,7 +10,7 @@ const CASTELO_DE_VIDE: LatLng = { latitude: 39.4157, longitude: -7.4562 };
 
 const markerIcon = L.divIcon({
   className: "",
-  html: `<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--color-accent,#c2410c);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
+  html: `<span style="display:block;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--color-marker,#a8102a);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
   iconSize: [22, 22],
   iconAnchor: [11, 22],
 });

@@ -3,6 +3,7 @@ import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
 import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
+import { ViLogo } from "@/components/vi/ViLogo";
 import { canonical } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
@@ -35,17 +36,19 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <main className="mx-auto w-full max-w-screen-sm flex-1">
+      <main className="w-full flex-1">
         {/* 1. Hero */}
-        <div className="px-5 pb-10 pt-16">
-          <h1 className="text-foreground">
-            <span className="block text-7xl font-extrabold tracking-tight text-primary">êvi</span>{" "}
-            <span className="mt-1 block text-lg font-semibold">em Castelo de Vide</span>
+        <div className="page-x bg-flag pb-10 pt-14 text-flag-foreground">
+          <h1>
+            <ViLogo className="h-auto w-80 max-w-full" />{" "}
+            <span className="mt-3 block text-xl font-semibold tracking-normal">
+              em Castelo de Vide
+            </span>
           </h1>
-          <p className="mt-8 text-2xl font-semibold leading-snug text-foreground">
+          <p className="mt-8 font-display text-3xl font-extrabold leading-tight tracking-tight">
             Viu um problema? êvi
           </p>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+          <p className="mt-4 text-base leading-relaxed font-medium">
             Comunique problemas no espaço público de Castelo de Vide, em segundos.
           </p>
 
@@ -63,15 +66,18 @@ function Index() {
               </Link>
             </ActionButton>
           </div>
-          <EmergencyNotice className="mt-6" />
+        </div>
+
+        <div className="page-x bg-background py-6">
+          <EmergencyNotice />
         </div>
 
         {/* 2. O que é a êvi? */}
         <section
           aria-labelledby="o-que-e-a-vi"
-          className="border-t border-border bg-card px-5 py-10"
+          className="border-t border-border bg-card page-x py-10"
         >
-          <h2 id="o-que-e-a-vi" className="text-xl font-bold tracking-tight text-foreground">
+          <h2 id="o-que-e-a-vi" className="text-2xl font-extrabold text-foreground">
             O que é a êvi?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
@@ -87,9 +93,9 @@ function Index() {
         {/* 3. Como funciona? */}
         <section
           aria-labelledby="como-funciona"
-          className="border-t border-border bg-background px-5 py-10"
+          className="border-t border-border bg-background page-x py-10"
         >
-          <h2 id="como-funciona" className="text-xl font-bold tracking-tight text-foreground">
+          <h2 id="como-funciona" className="text-2xl font-extrabold text-foreground">
             Como funciona?
           </h2>
           <ol className="mt-5 space-y-4">
@@ -115,9 +121,9 @@ function Index() {
         {/* 4. Privacidade */}
         <section
           aria-labelledby="privacidade"
-          className="border-t border-border bg-lime-wash px-5 py-10"
+          className="border-t border-border bg-lime-wash page-x py-10"
         >
-          <h2 id="privacidade" className="text-xl font-bold tracking-tight text-foreground">
+          <h2 id="privacidade" className="text-2xl font-extrabold text-foreground">
             Privacidade
           </h2>
           <ul className="mt-5 space-y-4 text-base leading-relaxed text-foreground">
@@ -147,9 +153,9 @@ function Index() {
         {/* 5. Independência */}
         <section
           aria-labelledby="independencia"
-          className="border-t border-border bg-background px-5 py-10"
+          className="border-t border-border bg-background page-x py-10"
         >
-          <h2 id="independencia" className="text-xl font-bold tracking-tight text-foreground">
+          <h2 id="independencia" className="text-2xl font-extrabold text-foreground">
             Independência
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
@@ -165,7 +171,7 @@ function Index() {
         {/* 6. CTAs de fecho */}
         <section
           aria-label="Participar ou ver o mapa"
-          className="border-t border-border bg-card px-5 py-10"
+          className="border-t border-border bg-card page-x py-10"
         >
           <div className="space-y-3">
             <ActionButton asChild variant="accent">

@@ -25,7 +25,7 @@ export const Route = createFileRoute("/privacidade")({
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-8 space-y-3 text-base leading-relaxed text-foreground">
-      <h2 className="text-lg font-bold">{title}</h2>
+      <h2 className="text-xl font-extrabold">{title}</h2>
       {children}
     </section>
   );
@@ -44,7 +44,7 @@ function ContactLink() {
 function PrivacidadePage() {
   return (
     <PageShell title="Privacidade" back={{ to: "/", label: "Início" }}>
-      <h1 className="text-2xl font-bold text-foreground">Política de privacidade</h1>
+      <h1 className="text-3xl font-extrabold text-foreground">Política de privacidade</h1>
       <p className="mt-4 text-base leading-relaxed">A êvi é um projecto independente.</p>
       <p className="mt-3 text-base leading-relaxed">
         Contacto: <ContactLink />. Não é um serviço da Câmara Municipal nem das Juntas de Freguesia.

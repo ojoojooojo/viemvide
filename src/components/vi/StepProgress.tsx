@@ -14,7 +14,7 @@ export function StepProgress({
 
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-sm font-medium text-muted-foreground">
+      <p className="text-sm font-semibold text-foreground">
         Passo {current + 1} de {total} · {label}
       </p>
       <ol
@@ -25,9 +25,9 @@ export function StepProgress({
           <li
             key={step}
             className={cn(
-              "h-1.5 flex-1 rounded-full",
+              "h-2 flex-1 rounded-sm",
               index < current && "bg-primary",
-              index === current && "bg-accent",
+              index === current && "bg-flag",
               index > current && "bg-border",
             )}
           >
@@ -54,8 +54,8 @@ export function StepCard({
   className?: string;
 }) {
   return (
-    <section className={cn("rounded-2xl border border-border bg-card p-5 shadow-sm", className)}>
-      <h2 className="text-xl font-bold text-card-foreground">{title}</h2>
+    <section className={cn("rounded-xl border border-border bg-card p-5", className)}>
+      <h2 className="text-2xl font-extrabold leading-tight text-card-foreground">{title}</h2>
       {help ? <p className="mt-1.5 text-sm text-muted-foreground">{help}</p> : null}
       {children ? <div className="mt-5 space-y-4">{children}</div> : null}
     </section>

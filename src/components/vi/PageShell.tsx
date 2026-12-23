@@ -17,18 +17,16 @@ export function PageShell({
 }) {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-screen-sm items-center gap-3 px-4">
+      <header className="sticky top-0 z-10 bg-flag text-flag-foreground">
+        <div className="mx-auto flex h-16 w-full max-w-screen-sm items-center justify-between gap-3 px-4">
           <Link
             to="/"
-            className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-[44px] items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label="êvi — página inicial"
           >
             <ViLogo />
           </Link>
-          {title ? (
-            <span className="truncate text-sm font-medium text-muted-foreground">{title}</span>
-          ) : null}
+          {title ? <span className="truncate text-sm font-bold">{title}</span> : null}
         </div>
       </header>
 

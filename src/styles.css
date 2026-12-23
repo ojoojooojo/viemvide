@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "@fontsource-variable/manrope";
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -65,40 +66,44 @@
   --color-lime-wash: var(--lime-wash);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+  --color-flag: var(--flag);
+  --color-flag-foreground: var(--flag-foreground);
+  --color-marker: var(--marker);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
   --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    "Bricolage Grotesque Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.985 0.006 85);
-  --foreground: oklch(0.24 0.012 60);
+  --radius: 0.25rem;
+  --background: oklch(1 0 89.9);
+  --foreground: oklch(0.2789 0.0604 250.2);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.012 60);
+  --card-foreground: oklch(0.2789 0.0604 250.2);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.012 60);
-  --primary: oklch(0.38 0.092 248);
-  --primary-foreground: oklch(0.985 0.006 85);
-  --secondary: oklch(0.945 0.011 80);
-  --secondary-foreground: oklch(0.3 0.014 60);
-  --muted: oklch(0.945 0.011 80);
-  --muted-foreground: oklch(0.47 0.014 65);
-  --accent: oklch(0.56 0.145 43);
-  --accent-foreground: oklch(0.99 0.005 85);
-  --destructive: oklch(0.51 0.18 27);
-  --destructive-foreground: oklch(0.99 0.005 85);
-  --success: oklch(0.47 0.1 155);
-  --success-foreground: oklch(0.99 0.005 85);
+  --popover-foreground: oklch(0.2789 0.0604 250.2);
+  --primary: oklch(0.3856 0.0953 249.2);
+  --primary-foreground: oklch(1 0 89.9);
+  --secondary: oklch(0.959 0.0059 239.8);
+  --secondary-foreground: oklch(0.2789 0.0604 250.2);
+  --muted: oklch(0.959 0.0059 239.8);
+  --muted-foreground: oklch(0.4636 0.0348 248.6);
+  --accent: oklch(0.3856 0.0953 249.2);
+  --accent-foreground: oklch(1 0 89.9);
+  --destructive: oklch(0.4683 0.1801 21);
+  --destructive-foreground: oklch(1 0 89.9);
+  --success: oklch(0.4731 0.1066 145.5);
+  --success-foreground: oklch(1 0 89.9);
   --warning: oklch(0.55 0.12 75);
   --warning-foreground: oklch(0.99 0.005 85);
-  --stone-warm: oklch(0.9 0.014 75);
-  --stone-warm-foreground: oklch(0.32 0.014 60);
-  --lime-wash: oklch(0.975 0.008 85);
-  --border: oklch(0.885 0.012 78);
-  --input: oklch(0.885 0.012 78);
-  --ring: oklch(0.38 0.092 248);
+  --stone-warm: oklch(0.9286 0.0087 247.9);
+  --stone-warm-foreground: oklch(0.2789 0.0604 250.2);
+  --lime-wash: oklch(0.9714 0.0042 236.5);
+  --border: oklch(0.8912 0.0122 248);
+  --input: oklch(0.8912 0.0122 248);
+  --ring: oklch(0.3856 0.0953 249.2);
   --chart-1: oklch(0.38 0.092 248);
   --chart-2: oklch(0.63 0.145 46);
   --chart-3: oklch(0.47 0.1 155);
@@ -112,6 +117,10 @@
   --sidebar-accent-foreground: oklch(0.3 0.014 60);
   --sidebar-border: oklch(0.885 0.012 78);
   --sidebar-ring: oklch(0.38 0.092 248);
+  /* Amarelo da bandeira do concelho, sempre com letras no azul da água */
+  --flag: oklch(0.8633 0.1758 89.8);
+  --flag-foreground: oklch(0.3856 0.0953 249.2);
+  --marker: oklch(0.4683 0.1801 21);
 }
 
 .dark {
@@ -156,6 +165,11 @@
   --sidebar-ring: oklch(0.72 0.1 248);
 }
 
+/* Fundo a toda a largura, conteúdo na coluna central */
+@utility page-x {
+  padding-inline: max(1.25rem, calc((100% - 40rem) / 2 + 1.25rem));
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -174,6 +188,7 @@
   h1,
   h2,
   h3 {
+    font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
 }

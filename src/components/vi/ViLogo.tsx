@@ -1,10 +1,20 @@
 import { cn } from "@/lib/utils";
 
-/** Marca «êvi»: só a palavra, sempre em minúsculas. */
+const LETTERS =
+  "M54.4 102.7Q40.2 102.7 30.6 98.6Q21 94.5 15.2 87.4Q9.3 80.3 6.7 71.2Q4.2 62.1 4.2 52.1Q4.2 41.3 6.9 31.4Q9.7 21.6 15.4 13.9Q21.2 6.2 30.4 1.8Q39.6 -2.7 52.5 -2.7Q65.3 -2.7 74.5 1.8Q83.7 6.2 89.2 14.2Q94.7 22.2 96.3 32.6Q97.9 43 95.8 55.1L23.3 56.2V39.6L72.3 38.6L68.4 48.3Q69.5 39.6 68.1 33.6Q66.7 27.7 62.9 24.5Q59.1 21.4 52.5 21.4Q45.5 21.4 41.3 25Q37.1 28.6 35.4 35.1Q33.7 41.7 33.7 50.6Q33.7 65.9 38.8 72.9Q43.9 79.9 54.5 79.9Q59.1 79.9 62.1 78.8Q65.2 77.7 67 75.5Q68.9 73.3 69.7 70.2Q70.5 67 70.3 63.1L98.3 64.6Q98.9 70.8 97.1 77.5Q95.3 84.1 90.3 89.8Q85.4 95.5 76.6 99.1Q67.8 102.7 54.4 102.7ZM22.2 -3.8V-25.2L51.9 -35.2L81.6 -25.2V-3.8L51.9 -13.6ZM132.4 100 102.3 0H134.8L152.1 74.6H152.8L170.8 0H201.5L171.4 100ZM208.9 100V0H239.6V100ZM224.1 -7.2Q215.3 -7.2 210.7 -10.9Q206.1 -14.6 206.1 -21.6Q206.1 -28.8 210.7 -32.5Q215.3 -36.2 224.1 -36.2Q233 -36.2 237.6 -32.4Q242.2 -28.6 242.2 -21.6Q242.2 -14.8 237.6 -11Q233 -7.2 224.1 -7.2Z";
+
+/** Marca «êvi»: só a palavra, sempre em minúsculas e numa só cor. */
 export function ViLogo({ className }: { className?: string }) {
   return (
-    <span className={cn("text-2xl font-extrabold tracking-tight text-primary", className)}>
-      êvi
-    </span>
+    <svg
+      viewBox="4 -37 240 140"
+      role="img"
+      aria-label="êvi"
+      className={cn("h-9 w-auto text-flag-foreground", className)}
+    >
+      <path d={LETTERS} fill="currentColor" />
+      {/* Tapa a junção da barra do «e», que deixava um risco fino */}
+      <path d="M12 40H33V62H12Z" fill="currentColor" />
+    </svg>
   );
 }

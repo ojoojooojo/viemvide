@@ -10,7 +10,7 @@ const CASTELO_DE_VIDE: [number, number] = [39.4157, -7.4562];
 
 const markerIcon = L.divIcon({
   className: "",
-  html: `<span style="display:block;width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--color-accent,#c2410c);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
+  html: `<span style="display:block;width:20px;height:20px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--color-marker,#a8102a);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)"></span>`,
   iconSize: [20, 20],
   iconAnchor: [10, 20],
 });
@@ -22,7 +22,7 @@ const MAX_ZOOM = 19;
 function groupIcon(count: number) {
   return L.divIcon({
     className: "",
-    html: `<span style="display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:50%;background:var(--color-primary,#104674);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:14px">${count}</span>`,
+    html: `<span style="display:flex;width:36px;height:36px;align-items:center;justify-content:center;border-radius:8px;background:var(--color-primary,#104674);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:14px">${count}</span>`,
     iconSize: [36, 36],
     iconAnchor: [18, 18],
   });

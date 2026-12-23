@@ -50,16 +50,14 @@ export function CategoryPicker({
               onClick={() => onChange?.(id)}
               className={cn(
                 "flex min-h-[104px] flex-col items-start justify-between gap-2 rounded-xl border-2 p-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
-                selected
-                  ? "border-primary bg-primary/10"
-                  : "border-border bg-card hover:bg-secondary",
+                selected ? "border-primary bg-flag" : "border-border bg-card hover:bg-secondary",
               )}
             >
               <Icon
                 aria-hidden="true"
-                className={cn("size-6", selected ? "text-primary" : "text-muted-foreground")}
+                className={cn("size-6", selected ? "text-flag-foreground" : "text-primary")}
               />
-              <span className="text-sm font-semibold leading-snug text-foreground">
+              <span className="text-sm font-bold leading-snug text-foreground">
                 {CATEGORY_LABELS[id]}
               </span>
             </button>

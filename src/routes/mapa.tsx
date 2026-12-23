@@ -85,7 +85,7 @@ function MapaPage() {
 
   return (
     <PageShell title="Mapa" back={{ to: "/", label: "Início" }}>
-      <h1 className="text-2xl font-bold text-foreground">Mapa de participações</h1>
+      <h1 className="text-3xl font-extrabold text-foreground">Mapa de participações</h1>
       <p className="mt-2 text-base text-muted-foreground">
         Localização, categoria, data e descrição das participações públicas dos últimos seis meses.
       </p>
@@ -145,7 +145,7 @@ function MapaPage() {
           {items.map((item) => (
             <li key={item.id} className="rounded-xl border border-border bg-card p-4">
               <div className="flex items-start gap-2">
-                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-accent" />
+                <MapPin aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-marker" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
                     {categoryName(item.category)}

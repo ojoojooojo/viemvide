@@ -5,13 +5,13 @@ import { Slot } from "@radix-ui/react-slot";
 import { cn } from "@/lib/utils";
 
 const actionButtonVariants = cva(
-  "inline-flex w-full items-center justify-center gap-3 rounded-xl px-6 text-base font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
+  "inline-flex w-full items-center justify-center gap-3 rounded-xl px-6 text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         primary: "bg-primary text-primary-foreground hover:bg-primary/90",
         accent: "bg-accent text-accent-foreground hover:bg-accent/90",
-        secondary: "border border-border bg-card text-foreground hover:bg-secondary",
+        secondary: "border-2 border-primary bg-transparent text-primary hover:bg-primary/10",
         quiet: "text-foreground hover:bg-secondary",
       },
       size: {
