@@ -11,6 +11,10 @@ const FIELD_MESSAGES: Record<string, string> = {
   mimeType: "Formato de ficheiro não permitido.",
   fileName: "O nome do ficheiro não é válido.",
   size: "O ficheiro está vazio ou não é válido.",
+  name: "Indique o nome da entidade.",
+  email: "Indique um email válido.",
+  categories: "Escolha pelo menos uma categoria.",
+  parishes: "Escolha pelo menos uma freguesia, ou todo o concelho.",
   token: "Ligação inválida.",
   note: "A informação adicional é demasiado longa.",
 };

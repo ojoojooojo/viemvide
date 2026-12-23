@@ -364,3 +364,48 @@ export async function sendManagerNotice(data: {
 </body></html>`;
   return sendViaResend(to, subject, text, html, `${data.publicId}:gestao`, null);
 }
+
+/** Ligação de entrada na gestão. Só é enviada para o email de quem gere a êvi. */
+export async function sendEntryLink(to: string, token: string): Promise<SendResult> {
+  // Depois do "#", a ligação nunca chega aos registos dos servidores
+  const url = `${SITE_URL}/gestao#entrar=${token}`;
+  const text = [
+    "Use esta ligação para entrar na gestão da êvi:",
+    url,
+    "",
+    "Funciona durante 15 minutos. Não a reencaminhe: quem a tiver consegue entrar.",
+    "Se não pediu para entrar, ignore este email.",
+  ].join("\n");
+  const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
+<p><a href="${escapeHtml(url)}">Entrar na gestão da êvi</a></p>
+<p>Funciona durante 15 minutos. Não a reencaminhe: quem a tiver consegue entrar.<br>
+Se não pediu para entrar, ignore este email.</p>
+</body></html>`;
+  return sendViaResend(to, "Entrar na gestão da êvi", text, html, `gestao:${token}`, null);
+}
+
+/** Confirma que o endereço de uma entidade recebe os emails da êvi. */
+export async function sendAuthorityTest(to: string, name: string): Promise<SendResult> {
+  const text = [
+    `Este é um email de teste enviado para ${name}.`,
+    "",
+    "Confirma que este endereço recebe as participações feitas na êvi, sobre problemas no espaço público de Castelo de Vide. Não é preciso fazer nada.",
+    "",
+    SITE_URL,
+    "",
+    "A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
+  ].join("\n");
+  const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
+<p>Este é um email de teste enviado para ${escapeHtml(name)}.</p>
+<p>Confirma que este endereço recebe as participações feitas na <a href="${escapeHtml(SITE_URL)}">êvi</a>, sobre problemas no espaço público de Castelo de Vide. Não é preciso fazer nada.</p>
+<p style="font-size:13px;color:#666">A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
+</body></html>`;
+  return sendViaResend(
+    to,
+    "êvi: email de teste",
+    text,
+    html,
+    `teste:${Date.now()}:${to}`,
+    replyAddress(null),
+  );
+}

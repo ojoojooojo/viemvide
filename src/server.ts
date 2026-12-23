@@ -46,7 +46,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
 
 function withSecurityHeaders(response: Response, request: Request): Response {
   const secured = new Response(response.body, response);
-  const isPrivate = /^\/(ocorrencia|gerir)\//.test(new URL(request.url).pathname);
+  const isPrivate = /^\/(ocorrencia|gerir|gestao)(\/|$)/.test(new URL(request.url).pathname);
   secured.headers.set("x-content-type-options", "nosniff");
   secured.headers.set("strict-transport-security", "max-age=31536000");
   // Só o editor da Lovable pode mostrar o site dentro de outra página

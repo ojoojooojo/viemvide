@@ -32,6 +32,7 @@ A Lovable define as três primeiras. Noutro alojamento têm de ser configuradas 
 
 ## Tarefas comuns
 
+- **Gestão:** `/gestao`. A ligação de entrada vai para `VI_ADMIN_EMAIL` e dura 15 minutos; a sessão dura 12 horas. Mudar `VI_ADMIN_EMAIL` termina todas as sessões. As competências das entidades mudam-se aí; a regra está em `src/lib/routing.ts`.
 - **Ocultar uma participação do mapa:** abrir a ligação «Ver ou ocultar do mapa» do email de aviso.
 - **Mudar o email de uma entidade:** tabela `authorities`, coluna `email`.
 - **Dados pessoais:** nome, email, ficheiros e cópias dos emails são apagados 12 meses depois,

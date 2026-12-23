@@ -2,32 +2,13 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { categoryName } from "@/lib/categories";
 import { signMediaLinks } from "@/lib/media.server";
 import { sendOccurrenceEmail } from "@/lib/occurrence-email.server";
+import { chooseRecipients } from "@/lib/routing";
 
 /** Uma ocorrência mais antiga do que isto já não é reenviada sem intervenção. */
 const RETRY_DAYS = 30;
 const RETRY_BATCH = 3;
 
 export type DeliveryResult = { authorities: string[]; emailSent: boolean };
-
-type Authority = {
-  id: string;
-  name: string;
-  email: string;
-  categories: string[];
-  parishes: string[];
-};
-
-function chooseRecipients(all: Authority[], category: string, parish: string) {
-  const matches = all.filter(
-    (authority) =>
-      authority.categories.includes(category) &&
-      (authority.parishes.length === 0 || authority.parishes.includes(parish)),
-  );
-  if (matches.length > 0) return matches;
-  return all.filter(
-    (authority) => authority.parishes.length === 0 && authority.categories.includes("outro"),
-  );
-}
 
 /**
  * Envia a ocorrência às entidades que ainda não a receberam. Pode ser chamada
@@ -46,7 +27,7 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
   const [authorities, links, media] = await Promise.all([
     supabaseAdmin
       .from("authorities")
-      .select("id, name, email, categories, parishes")
+      .select("id, name, email, active, categories, parishes")
       .eq("active", true),
     supabaseAdmin
       .from("occurrence_authorities")
@@ -113,6 +94,17 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
     } else if (insertError) {
       console.error("Registar envio:", insertError.message);
     }
+  }
+
+  // Envios falhados a quem deixou de ter esta competência já não são precisos
+  if (recipients.length > 0) {
+    const { error: staleError } = await supabaseAdmin
+      .from("occurrence_authorities")
+      .delete()
+      .eq("occurrence_id", occurrence.id)
+      .is("sent_at", null)
+      .not("authority_id", "in", `(${recipients.map((authority) => authority.id).join(",")})`);
+    if (staleError) console.error("Limpar envios antigos:", staleError.message);
   }
 
   return {

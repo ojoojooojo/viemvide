@@ -10,15 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GestaoRouteImport } from './routes/gestao'
 import { Route as MapaRouteImport } from './routes/mapa'
 import { Route as ParticiparRouteImport } from './routes/participar'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as GerirCodeRouteImport } from './routes/gerir.$code'
+import { Route as GestaoIndexRouteImport } from './routes/gestao.index'
+import { Route as GestaoIdRouteImport } from './routes/gestao.$id'
+import { Route as GestaoEntidadesRouteImport } from './routes/gestao.entidades'
 import { Route as OcorrenciaTokenRouteImport } from './routes/ocorrencia.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GestaoRoute = GestaoRouteImport.update({
+  id: '/gestao',
+  path: '/gestao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MapaRoute = MapaRouteImport.update({
@@ -41,6 +50,21 @@ const GerirCodeRoute = GerirCodeRouteImport.update({
   path: '/gerir/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GestaoIndexRoute = GestaoIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GestaoRoute,
+} as any)
+const GestaoIdRoute = GestaoIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => GestaoRoute,
+} as any)
+const GestaoEntidadesRoute = GestaoEntidadesRouteImport.update({
+  id: '/entidades',
+  path: '/entidades',
+  getParentRoute: () => GestaoRoute,
+} as any)
 const OcorrenciaTokenRoute = OcorrenciaTokenRouteImport.update({
   id: '/ocorrencia/$token',
   path: '/ocorrencia/$token',
@@ -49,11 +73,15 @@ const OcorrenciaTokenRoute = OcorrenciaTokenRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/gestao': typeof GestaoRouteWithChildren
   '/mapa': typeof MapaRoute
   '/participar': typeof ParticiparRoute
   '/privacidade': typeof PrivacidadeRoute
   '/gerir/$code': typeof GerirCodeRoute
+  '/gestao/$id': typeof GestaoIdRoute
+  '/gestao/entidades': typeof GestaoEntidadesRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
+  '/gestao/': typeof GestaoIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,26 +89,37 @@ export interface FileRoutesByTo {
   '/participar': typeof ParticiparRoute
   '/privacidade': typeof PrivacidadeRoute
   '/gerir/$code': typeof GerirCodeRoute
+  '/gestao/$id': typeof GestaoIdRoute
+  '/gestao/entidades': typeof GestaoEntidadesRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
+  '/gestao': typeof GestaoIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/gestao': typeof GestaoRouteWithChildren
   '/mapa': typeof MapaRoute
   '/participar': typeof ParticiparRoute
   '/privacidade': typeof PrivacidadeRoute
   '/gerir/$code': typeof GerirCodeRoute
+  '/gestao/$id': typeof GestaoIdRoute
+  '/gestao/entidades': typeof GestaoEntidadesRoute
   '/ocorrencia/$token': typeof OcorrenciaTokenRoute
+  '/gestao/': typeof GestaoIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/gestao'
     | '/mapa'
     | '/participar'
     | '/privacidade'
     | '/gerir/$code'
+    | '/gestao/$id'
+    | '/gestao/entidades'
     | '/ocorrencia/$token'
+    | '/gestao/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -88,19 +127,27 @@ export interface FileRouteTypes {
     | '/participar'
     | '/privacidade'
     | '/gerir/$code'
+    | '/gestao/$id'
+    | '/gestao/entidades'
     | '/ocorrencia/$token'
+    | '/gestao'
   id:
     | '__root__'
     | '/'
+    | '/gestao'
     | '/mapa'
     | '/participar'
     | '/privacidade'
     | '/gerir/$code'
+    | '/gestao/$id'
+    | '/gestao/entidades'
     | '/ocorrencia/$token'
+    | '/gestao/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  GestaoRoute: typeof GestaoRouteWithChildren
   MapaRoute: typeof MapaRoute
   ParticiparRoute: typeof ParticiparRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
@@ -115,6 +162,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gestao': {
+      id: '/gestao'
+      path: '/gestao'
+      fullPath: '/gestao'
+      preLoaderRoute: typeof GestaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mapa': {
@@ -145,6 +199,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GerirCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gestao/': {
+      id: '/gestao/'
+      path: '/'
+      fullPath: '/gestao/'
+      preLoaderRoute: typeof GestaoIndexRouteImport
+      parentRoute: typeof GestaoRoute
+    }
+    '/gestao/$id': {
+      id: '/gestao/$id'
+      path: '/$id'
+      fullPath: '/gestao/$id'
+      preLoaderRoute: typeof GestaoIdRouteImport
+      parentRoute: typeof GestaoRoute
+    }
+    '/gestao/entidades': {
+      id: '/gestao/entidades'
+      path: '/entidades'
+      fullPath: '/gestao/entidades'
+      preLoaderRoute: typeof GestaoEntidadesRouteImport
+      parentRoute: typeof GestaoRoute
+    }
     '/ocorrencia/$token': {
       id: '/ocorrencia/$token'
       path: '/ocorrencia/$token'
@@ -155,8 +230,24 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface GestaoRouteChildren {
+  GestaoIdRoute: typeof GestaoIdRoute
+  GestaoEntidadesRoute: typeof GestaoEntidadesRoute
+  GestaoIndexRoute: typeof GestaoIndexRoute
+}
+
+const GestaoRouteChildren: GestaoRouteChildren = {
+  GestaoIdRoute: GestaoIdRoute,
+  GestaoEntidadesRoute: GestaoEntidadesRoute,
+  GestaoIndexRoute: GestaoIndexRoute,
+}
+
+const GestaoRouteWithChildren =
+  GestaoRoute._addFileChildren(GestaoRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  GestaoRoute: GestaoRouteWithChildren,
   MapaRoute: MapaRoute,
   ParticiparRoute: ParticiparRoute,
   PrivacidadeRoute: PrivacidadeRoute,
