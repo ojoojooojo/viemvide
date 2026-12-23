@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CATEGORY_IDS } from "@/lib/categories";
+import { isCategoryId } from "@/lib/categories";
 import { DRAFT_PATH, MAX_FILES } from "@/lib/media";
 
 /**
@@ -17,7 +17,7 @@ const draftSchema = z.object({
   reached: z.number().int().min(0).max(5),
   coords: z.object({ latitude: z.number(), longitude: z.number() }),
   parish: z.string().nullable(),
-  category: z.enum(CATEGORY_IDS).nullable(),
+  category: z.string().refine(isCategoryId).nullable(),
   description: z.string().max(2000),
   wantsFollowUp: z.boolean(),
   files: z

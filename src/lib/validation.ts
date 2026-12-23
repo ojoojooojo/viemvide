@@ -13,7 +13,7 @@ const FIELD_MESSAGES: Record<string, string> = {
   size: "O ficheiro está vazio ou não é válido.",
   name: "Indique o nome da entidade.",
   email: "Indique um email válido.",
-  categories: "Escolha pelo menos uma categoria.",
+  categories: "Escolha pelo menos um problema, ou a cópia para conhecimento.",
   parishes: "Escolha pelo menos uma freguesia, ou todo o concelho.",
   token: "Ligação inválida.",
   note: "A informação adicional é demasiado longa.",

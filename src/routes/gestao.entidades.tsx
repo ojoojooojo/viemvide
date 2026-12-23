@@ -9,7 +9,7 @@ import { RoutingChanges, RoutingTable } from "@/components/gestao/RoutingTable";
 import { entitiesQuery, useRefreshGestao } from "@/components/gestao/session";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { categoryName } from "@/lib/categories";
+import { competenceText } from "@/lib/competences";
 import { userMessage } from "@/lib/errors";
 import {
   deleteEntity,
@@ -221,7 +221,7 @@ function EntitiesPage() {
                   <strong className="text-foreground">
                     {entity.parishes.length === 0 ? "Todo o concelho" : entity.parishes.join(", ")}:
                   </strong>{" "}
-                  {entity.categories.map((id) => categoryName(id)).join(", ")}
+                  {competenceText(entity.categories)}
                 </p>
                 <div className="mt-3 flex flex-wrap gap-x-6">
                   <TextButton

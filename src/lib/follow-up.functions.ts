@@ -4,6 +4,7 @@ import { z } from "zod";
 import { categoryName } from "@/lib/categories";
 import { isExpired } from "@/lib/expiry";
 import { MAX_FILES } from "@/lib/media";
+import { isCopyStatus } from "@/lib/routing";
 import { parseInput } from "@/lib/validation";
 
 const tokenSchema = z.object({
@@ -82,11 +83,13 @@ export const getOccurrenceByToken = createServerFn({ method: "POST" })
       .select("status, sent_at, authorities(name)")
       .eq("occurrence_id", occurrence.id);
 
-    const authorities = (links ?? []).map((link) => ({
-      name: (link.authorities as { name: string } | null)?.name ?? "Entidade destinatária",
-      sent: Boolean(link.sent_at),
-      sentAt: link.sent_at,
-    }));
+    const authorities = (links ?? [])
+      .filter((link) => !isCopyStatus(link.status))
+      .map((link) => ({
+        name: (link.authorities as { name: string } | null)?.name ?? "Entidade destinatária",
+        sent: Boolean(link.sent_at),
+        sentAt: link.sent_at,
+      }));
 
     return {
       publicId: occurrence.public_id,
@@ -143,12 +146,14 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
       );
     }
 
-    const { data: links, error: linksError } = await supabaseAdmin
+    const { data: allLinks, error: linksError } = await supabaseAdmin
       .from("occurrence_authorities")
-      .select("authority_id, message_copy, authorities(name, email)")
+      .select("authority_id, status, message_copy, authorities(name, email)")
       .eq("occurrence_id", occurrence.id)
       .not("sent_at", "is", null);
-    if (linksError || !links || links.length === 0) {
+    // Quem recebeu só cópia não recebe as declarações do participante
+    const links = (allLinks ?? []).filter((link) => !isCopyStatus(link.status));
+    if (linksError || links.length === 0) {
       throw new Error("Não foi possível enviar a actualização. Tente novamente.");
     }
     const previous = Math.max(

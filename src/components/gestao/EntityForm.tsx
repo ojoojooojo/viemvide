@@ -3,7 +3,8 @@ import { useState } from "react";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { TextField } from "@/components/vi/Field";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { CATEGORY_IDS, CATEGORY_LABELS, isCategoryId, type CategoryId } from "@/lib/categories";
+import { CATEGORIES, EMAIL_CATEGORY_IDS, findCategory } from "@/lib/categories";
+import { COPY } from "@/lib/routing";
 
 export type EntityDraft = {
   name: string;
@@ -19,7 +20,8 @@ const toggled = (list: string[], value: string) =>
 function problemWith(draft: EntityDraft) {
   if (draft.name.trim().length < 2) return "Indique o nome da entidade.";
   if (!/^\S+@\S+\.\S+$/.test(draft.email.trim())) return "Indique um email válido.";
-  if (draft.categories.length === 0) return "Escolha pelo menos uma categoria.";
+  if (draft.categories.length === 0)
+    return "Escolha pelo menos um problema, ou a cópia para conhecimento.";
   if (!draft.everywhere && draft.parishes.length === 0) {
     return "Escolha pelo menos uma freguesia, ou todo o concelho.";
   }
@@ -34,7 +36,7 @@ export function EntityForm({
 }: {
   initial: EntityDraft;
   parishes: string[];
-  onSubmit: (draft: EntityDraft & { categories: CategoryId[] }) => void;
+  onSubmit: (draft: EntityDraft) => void;
   onCancel: () => void;
 }) {
   const [draft, setDraft] = useState(initial);
@@ -49,7 +51,13 @@ export function EntityForm({
         event.preventDefault();
         const found = problemWith(draft);
         setProblem(found);
-        if (!found) onSubmit({ ...draft, categories: draft.categories.filter(isCategoryId) });
+        if (!found)
+          onSubmit({
+            ...draft,
+            categories: draft.categories.filter(
+              (id) => id === COPY || EMAIL_CATEGORY_IDS.includes(id),
+            ),
+          });
       }}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -93,16 +101,50 @@ export function EntityForm({
 
       <fieldset>
         <legend className="text-sm font-semibold">Que problemas recebe</legend>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3">
-          {CATEGORY_IDS.map((id) => (
-            <Check
-              key={id}
-              label={CATEGORY_LABELS[id]}
-              checked={draft.categories.includes(id)}
-              onChange={() => change({ categories: toggled(draft.categories, id) })}
-            />
-          ))}
+        <div className="mt-2 space-y-5">
+          {CATEGORIES.map((group) => {
+            const ids = EMAIL_CATEGORY_IDS.filter(
+              (id) => id === group.id || id.startsWith(`${group.id}/`),
+            );
+            if (ids.length === 0) return null;
+            const all = ids.every((id) => draft.categories.includes(id));
+            const others = draft.categories.filter((id) => !ids.includes(id));
+            return (
+              <div key={group.id}>
+                <Check
+                  strong
+                  label={group.label}
+                  checked={all}
+                  onChange={() => change({ categories: all ? others : [...others, ...ids] })}
+                />
+                {ids[0] === group.id ? null : (
+                  <div className="grid pl-8 sm:grid-cols-2">
+                    {ids.map((id) => (
+                      <Check
+                        key={id}
+                        label={findCategory(id)?.label ?? id}
+                        checked={draft.categories.includes(id)}
+                        onChange={() => change({ categories: toggled(draft.categories, id) })}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="text-sm font-semibold">Para conhecimento</legend>
+        <Check
+          label="Recebe cópia de todas as participações enviadas na sua área"
+          checked={draft.categories.includes(COPY)}
+          onChange={() => change({ categories: toggled(draft.categories, COPY) })}
+        />
+        <p className="text-sm text-muted-foreground">
+          A cópia não leva fotografias nem o contacto da pessoa.
+        </p>
       </fieldset>
 
       {problem ? <StatusMessage tone="erro" title={problem} /> : null}
@@ -120,8 +162,10 @@ function Check({
   label,
   checked,
   onChange,
+  strong = false,
 }: {
   label: string;
+  strong?: boolean;
   checked: boolean;
   onChange: () => void;
 }) {
@@ -133,7 +177,7 @@ function Check({
         onChange={onChange}
         className="size-5 shrink-0 accent-[var(--color-primary)]"
       />
-      {label}
+      <span className={strong ? "font-bold" : undefined}>{label}</span>
     </label>
   );
 }

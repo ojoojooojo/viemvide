@@ -86,8 +86,13 @@ function PrivacidadePage() {
       <Section title="Quem recebe os dados">
         <ul className={listClass}>
           <li>
-            A Câmara Municipal ou a Junta de Freguesia competente, incluindo o nome e o email, se os
-            tiver indicado. Cada entidade conserva o que recebe segundo as suas próprias regras.
+            A entidade competente para o problema que escolheu (Câmara Municipal ou outra, conforme
+            a lista da página inicial), incluindo o nome e o email, se os tiver indicado. Cada
+            entidade conserva o que recebe segundo as suas próprias regras.
+          </li>
+          <li>
+            A Junta de Freguesia do local, que recebe uma cópia para conhecimento, sem o nome, o
+            email nem as fotografias.
           </li>
           <li>
             Os serviços técnicos que fazem funcionar a êvi: Lovable e Supabase (alojamento e base de

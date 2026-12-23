@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
+import { EntitiesTable } from "@/components/vi/EntitiesTable";
 import { ViLogo } from "@/components/vi/ViLogo";
 import { canonical } from "@/lib/site";
 
@@ -94,7 +95,10 @@ function Index() {
             {[
               <>Indica onde está o problema.</>,
               <>Escolhe a categoria e descreve o que se passa.</>,
-              <>A êvi envia a participação directamente à entidade responsável.</>,
+              <>
+                A êvi envia-a à entidade responsável ou, se esta não receber por email, diz-lhe como
+                a contactar.
+              </>,
               <>Se quiser, acompanha a situação através de uma ligação privada.</>,
             ].map((step, index) => (
               <li key={index} className="flex gap-4">
@@ -108,6 +112,21 @@ function Index() {
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* Entidades */}
+        <section
+          aria-labelledby="entidades"
+          className="border-t border-border bg-background page-x py-10"
+        >
+          <h2 id="entidades" className="text-2xl font-extrabold text-foreground">
+            Quem trata de quê?
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-foreground">
+            Cada problema segue para a entidade responsável. Quando uma entidade não recebe por
+            email, a participação pode ficar na mesma no mapa e indicamos-lhe como a contactar.
+          </p>
+          <EntitiesTable />
         </section>
 
         {/* 4. Privacidade */}

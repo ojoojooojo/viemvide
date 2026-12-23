@@ -1,8 +1,8 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { CATEGORY_IDS } from "@/lib/categories";
-import { isFallback, type Competences } from "@/lib/routing";
+import { EMAIL_CATEGORY_IDS, externalFor } from "@/lib/categories";
+import { COPY, isCopyStatus, isFallback, type Competences } from "@/lib/routing";
 import { parseInput } from "@/lib/validation";
 
 /**
@@ -20,6 +20,7 @@ const LOAD_FAILED = "Não foi possível carregar a informação. Tente novamente
 const NOT_FOUND = "Esta participação já não existe.";
 const ENTITY_NOT_FOUND = "Esta entidade já não existe.";
 const LIST_LIMIT = 1000;
+const COMPETENCE_IDS = [...EMAIL_CATEGORY_IDS, COPY];
 
 const idSchema = z.object({ id: z.string().uuid() });
 const byId = (input: unknown) => parseInput(idSchema, input);
@@ -71,11 +72,15 @@ export type ParticipationRow = {
   parish: string;
   visible: boolean;
   sent: boolean;
+  /** Entidade que só recebe no seu site: a pessoa foi encaminhada. */
+  external: string | null;
 };
 
 /** Enviada só quando todas as entidades a receberam. */
-const isSent = (links: { sent_at: string | null }[]) =>
-  links.length > 0 && links.every((link) => link.sent_at);
+const isSent = (links: { sent_at: string | null; status: string }[]) => {
+  const main = links.filter((link) => !isCopyStatus(link.status));
+  return main.length > 0 && main.every((link) => link.sent_at);
+};
 
 export const listParticipations = createServerFn({ method: "POST" })
   .middleware([managerOnly])
@@ -84,7 +89,7 @@ export const listParticipations = createServerFn({ method: "POST" })
     const { data, error } = await client
       .from("occurrences")
       .select(
-        "id, public_id, created_at, category, description, parish, public_visible, occurrence_authorities(sent_at)",
+        "id, public_id, created_at, category, description, parish, public_visible, occurrence_authorities(sent_at, status)",
       )
       .order("created_at", { ascending: false })
       .limit(LIST_LIMIT);
@@ -100,6 +105,7 @@ export const listParticipations = createServerFn({ method: "POST" })
         parish: row.parish,
         visible: row.public_visible,
         sent: isSent(row.occurrence_authorities ?? []),
+        external: externalFor(row.category)?.name ?? null,
       })),
     };
   });
@@ -110,7 +116,7 @@ export type ParticipationDetail = ParticipationRow & {
   participantName: string | null;
   participantEmail: string | null;
   media: { url: string; type: string }[];
-  deliveries: { name: string; sentAt: string | null; error: string | null }[];
+  deliveries: { name: string; sentAt: string | null; error: string | null; copy: boolean }[];
 };
 
 export const getParticipation = createServerFn({ method: "POST" })
@@ -128,7 +134,7 @@ export const getParticipation = createServerFn({ method: "POST" })
         .order("created_at", { ascending: true }),
       client
         .from("occurrence_authorities")
-        .select("sent_at, last_error, authorities(name)")
+        .select("sent_at, status, last_error, authorities(name)")
         .eq("occurrence_id", data.id),
     ]);
     if (occurrence.error || media.error || links.error) throw new Error(LOAD_FAILED);
@@ -151,6 +157,7 @@ export const getParticipation = createServerFn({ method: "POST" })
       parish: row.parish,
       visible: row.public_visible,
       sent: isSent(links.data),
+      external: externalFor(row.category)?.name ?? null,
       latitude: row.latitude,
       longitude: row.longitude,
       participantName: row.participant_name,
@@ -160,6 +167,7 @@ export const getParticipation = createServerFn({ method: "POST" })
         name: link.authorities?.name ?? "Entidade eliminada",
         sentAt: link.sent_at,
         error: link.last_error,
+        copy: isCopyStatus(link.status),
       })),
     };
   });
@@ -294,7 +302,7 @@ const entitySchema = z.object({
   id: z.string().uuid().optional(),
   name: z.string().trim().min(2).max(160),
   email: z.string().trim().email().max(200),
-  categories: z.array(z.enum(CATEGORY_IDS)).min(1),
+  categories: z.array(z.string().refine((id) => COMPETENCE_IDS.includes(id))).min(1),
   everywhere: z.boolean(),
   parishes: z.array(z.string().max(160)).max(20),
 });
@@ -317,7 +325,7 @@ export const saveEntity = createServerFn({ method: "POST" })
     const values = {
       name: data.name,
       email: data.email,
-      categories: CATEGORY_IDS.filter((id) => data.categories.includes(id)) as string[],
+      categories: COMPETENCE_IDS.filter((id) => data.categories.includes(id)),
       parishes: data.everywhere ? [] : valid,
     };
 

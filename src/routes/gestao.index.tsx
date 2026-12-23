@@ -6,16 +6,20 @@ import { SelectField } from "@/components/gestao/SelectField";
 import { participationsQuery } from "@/components/gestao/session";
 import { StateBadge } from "@/components/gestao/StateBadge";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { categoryName } from "@/lib/categories";
+import { categoryName, topCategory } from "@/lib/categories";
 import { userMessage } from "@/lib/errors";
+import type { ParticipationRow } from "@/lib/gestao.functions";
 
 export const Route = createFileRoute("/gestao/")({ component: ParticipationsPage });
 
 const STATES = [
   { value: "por-enviar", label: "Por enviar" },
   { value: "enviadas", label: "Enviadas" },
+  { value: "encaminhadas", label: "Encaminhadas para um site" },
   { value: "ocultas", label: "Ocultas do mapa" },
 ];
+
+const waiting = (item: ParticipationRow) => !item.sent && !item.external;
 
 const unique = (values: string[]) => Array.from(new Set(values)).sort((a, b) => a.localeCompare(b));
 
@@ -32,14 +36,15 @@ function ParticipationsPage() {
         .filter(
           (item) =>
             (!parish || item.parish === parish) &&
-            (!category || item.category === category) &&
+            (!category || topCategory(item.category) === category) &&
             (!state ||
-              (state === "por-enviar" && !item.sent) ||
+              (state === "por-enviar" && waiting(item)) ||
               (state === "enviadas" && item.sent) ||
+              (state === "encaminhadas" && item.external) ||
               (state === "ocultas" && !item.visible)),
         )
         // As que não chegaram à entidade aparecem primeiro; o resto mantém a ordem
-        .sort((a, b) => Number(a.sent) - Number(b.sent)),
+        .sort((a, b) => Number(waiting(b)) - Number(waiting(a))),
     [all, parish, category, state],
   );
 
@@ -84,7 +89,7 @@ function ParticipationsPage() {
               all="Todas"
               value={category}
               onChange={setCategory}
-              options={unique(all.map((item) => item.category)).map((value) => ({
+              options={unique(all.map((item) => topCategory(item.category))).map((value) => ({
                 value,
                 label: categoryName(value),
               }))}
@@ -111,7 +116,7 @@ function ParticipationsPage() {
                         timeStyle: "short",
                       })}
                     </span>
-                    <StateBadge sent={item.sent} visible={item.visible} />
+                    <StateBadge sent={item.sent} visible={item.visible} external={item.external} />
                   </span>
                   <span className="mt-1 block text-sm font-semibold">
                     {categoryName(item.category)}, {item.parish}

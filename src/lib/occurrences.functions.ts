@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-import { CATEGORY_IDS, categoryName } from "@/lib/categories";
+import { categoryName, externalFor, isCategoryId } from "@/lib/categories";
 import { MAX_FILES } from "@/lib/media";
+import type { DeliveryResult } from "@/lib/occurrence-delivery.server";
 import { parseInput } from "@/lib/validation";
 
 const submitSchema = z.object({
   draftId: z.string().uuid(),
-  category: z.enum(CATEGORY_IDS),
+  category: z.string().max(100).refine(isCategoryId),
   description: z.string().trim().min(10).max(2000),
   latitude: z.number().min(-90).max(90),
   longitude: z.number().min(-180).max(180),
@@ -25,6 +26,8 @@ export type SubmitOccurrenceResult = {
   followUpToken: string;
   parish: string;
   authorities: string[];
+  /** Recebem cópia, para conhecimento. */
+  copies: string[];
   emailSent: boolean;
   /** A ligação de acompanhamento seguiu para o email do participante. */
   linkEmailSent: boolean;
@@ -82,6 +85,12 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       );
     }
 
+    // Nas entidades que só recebem no seu site, a êvi regista no mapa e não envia
+    // nada: não guarda dados pessoais nem ficheiros que ninguém iria receber
+    const external = externalFor(data.category);
+    const participantEmail = external ? undefined : data.participantEmail;
+    const files = external ? [] : data.media;
+
     // Criar a ocorrência antes de qualquer envio
     const id = await occurrenceIdFor(data.draftId);
     const { error: insertError } = await supabaseAdmin.from("occurrences").insert({
@@ -91,8 +100,8 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       latitude: data.latitude,
       longitude: data.longitude,
       parish: parishResult.parish,
-      participant_name: data.participantEmail ? data.participantName || null : null,
-      participant_email: data.participantEmail ?? null,
+      participant_name: participantEmail ? data.participantName || null : null,
+      participant_email: participantEmail ?? null,
       follow_up_token: randomToken(),
       public_visible: true,
     });
@@ -113,7 +122,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
 
     // A partir daqui a ocorrência existe: nenhuma falha pode parecer que não existe
     try {
-      await attachDraftMedia(id, data.draftId, data.media);
+      await attachDraftMedia(id, data.draftId, files);
     } catch (error) {
       console.error(error);
     }
@@ -121,9 +130,9 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       .from("media")
       .select("id", { count: "exact", head: true })
       .eq("occurrence_id", id);
-    const mediaFailed = Math.max(data.media.length - (count ?? 0), 0);
+    const mediaFailed = Math.max(files.length - (count ?? 0), 0);
 
-    let delivery = { authorities: [] as string[], emailSent: false };
+    let delivery: DeliveryResult = { authorities: [], copies: [], emailSent: false };
     let linkEmailSent = false;
     try {
       delivery = await deliverOccurrence(id);
@@ -141,6 +150,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
         description: occurrence.description,
         parish: occurrence.parish,
         delivered: delivery.emailSent,
+        external: external?.name,
         manageCode: await createManageCode(id),
       });
       if (!notice.sent) console.error("Aviso de gestão:", notice.reason);
@@ -154,6 +164,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       followUpToken: occurrence.follow_up_token,
       parish: occurrence.parish,
       authorities: delivery.authorities,
+      copies: delivery.copies,
       emailSent: delivery.emailSent,
       linkEmailSent,
       mediaFailed,

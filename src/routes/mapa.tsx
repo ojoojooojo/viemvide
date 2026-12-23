@@ -8,7 +8,7 @@ import { PageShell } from "@/components/vi/PageShell";
 import { canonical } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
-import { categoryName } from "@/lib/categories";
+import { categoryName, topCategory } from "@/lib/categories";
 import { runHousekeeping } from "@/lib/housekeeping.functions";
 import { listPublicOccurrences, type PublicOccurrence } from "@/lib/public-occurrences.functions";
 
@@ -75,11 +75,13 @@ function MapaPage() {
 
   const items = useMemo(() => {
     const all = data ?? [];
-    return category === "todas" ? all : all.filter((item) => item.category === category);
+    return category === "todas"
+      ? all
+      : all.filter((item) => topCategory(item.category) === category);
   }, [data, category]);
 
   const availableCategories = useMemo(() => {
-    const set = new Set((data ?? []).map((item) => item.category));
+    const set = new Set((data ?? []).map((item) => topCategory(item.category)));
     return Array.from(set);
   }, [data]);
 

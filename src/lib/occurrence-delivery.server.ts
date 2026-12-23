@@ -1,14 +1,14 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { categoryName } from "@/lib/categories";
+import { categoryName, externalFor } from "@/lib/categories";
 import { signMediaLinks } from "@/lib/media.server";
 import { sendOccurrenceEmail } from "@/lib/occurrence-email.server";
-import { chooseRecipients } from "@/lib/routing";
+import { COPY_STATUS, chooseCopies, chooseRecipients } from "@/lib/routing";
 
 /** Uma ocorrência mais antiga do que isto já não é reenviada sem intervenção. */
 const RETRY_DAYS = 30;
 const RETRY_BATCH = 3;
 
-export type DeliveryResult = { authorities: string[]; emailSent: boolean };
+export type DeliveryResult = { authorities: string[]; copies: string[]; emailSent: boolean };
 
 /**
  * Envia a ocorrência às entidades que ainda não a receberam. Pode ser chamada
@@ -23,6 +23,8 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
     .eq("id", occurrenceId)
     .single();
   if (error || !occurrence) throw new Error("Participação não encontrada.");
+  // Foi a pessoa que seguiu para o site da entidade
+  if (externalFor(occurrence.category)) return { authorities: [], copies: [], emailSent: false };
 
   const [authorities, links, media] = await Promise.all([
     supabaseAdmin
@@ -41,7 +43,7 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
   ]);
   if (authorities.error || links.error) {
     console.error("Entidades:", authorities.error?.message ?? links.error?.message);
-    return { authorities: [], emailSent: false };
+    return { authorities: [], copies: [], emailSent: false };
   }
 
   const recipients = chooseRecipients(
@@ -49,15 +51,18 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
     occurrence.category,
     occurrence.parish,
   );
+  const copies = chooseCopies(authorities.data ?? [], occurrence.category, occurrence.parish);
+  const targets = [...recipients, ...copies];
   const alreadySent = new Set(
     (links.data ?? []).filter((link) => link.sent_at).map((link) => link.authority_id),
   );
-  const pending = recipients.filter((authority) => !alreadySent.has(authority.id));
+  const pending = targets.filter((authority) => !alreadySent.has(authority.id));
   const mediaLinks =
     pending.length > 0 ? await signMediaLinks((media.data ?? []).map((m) => m.storage_path)) : [];
 
-  let sentCount = recipients.length - pending.length;
+  let sentCount = recipients.filter((authority) => alreadySent.has(authority.id)).length;
   for (const authority of pending) {
+    const isCopy = !recipients.includes(authority);
     const result = await sendOccurrenceEmail(authority.email, {
       publicId: occurrence.public_id,
       createdAt: occurrence.created_at,
@@ -66,15 +71,23 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
       latitude: occurrence.latitude,
       longitude: occurrence.longitude,
       parish: occurrence.parish,
-      mediaLinks,
-      participantName: occurrence.participant_name,
-      participantEmail: occurrence.participant_email,
+      mediaLinks: isCopy ? [] : mediaLinks,
+      // Quem recebe só para conhecimento não precisa dos contactos da pessoa
+      participantName: isCopy ? null : occurrence.participant_name,
+      participantEmail: isCopy ? null : occurrence.participant_email,
+      copyOf: isCopy ? recipients.map((recipient) => recipient.name) : undefined,
     });
-    if (result.sent) sentCount += 1;
+    if (result.sent && !isCopy) sentCount += 1;
 
     const outcome = {
       sent_at: result.sent ? new Date().toISOString() : null,
-      status: result.sent ? "enviado" : "por_enviar",
+      status: isCopy
+        ? result.sent
+          ? COPY_STATUS.sent
+          : COPY_STATUS.pending
+        : result.sent
+          ? "enviado"
+          : "por_enviar",
       last_error: result.reason ?? null,
       provider_message_id: result.messageId ?? null,
       message_copy: result.copy,
@@ -103,12 +116,13 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
       .delete()
       .eq("occurrence_id", occurrence.id)
       .is("sent_at", null)
-      .not("authority_id", "in", `(${recipients.map((authority) => authority.id).join(",")})`);
+      .not("authority_id", "in", `(${targets.map((authority) => authority.id).join(",")})`);
     if (staleError) console.error("Limpar envios antigos:", staleError.message);
   }
 
   return {
     authorities: recipients.map((authority) => authority.name),
+    copies: copies.map((authority) => authority.name),
     // Só "enviada" se TODAS as entidades aceitaram o email no Resend
     emailSent: recipients.length > 0 && sentCount === recipients.length,
   };

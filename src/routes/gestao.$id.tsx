@@ -91,7 +91,7 @@ function ParticipationPage() {
       {back}
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold">{data.publicId}</h1>
-        <StateBadge sent={data.sent} visible={data.visible} />
+        <StateBadge sent={data.sent} visible={data.visible} external={data.external} />
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -160,13 +160,21 @@ function ParticipationPage() {
             <h2 id="envios" className="text-xl font-extrabold">
               Envio às entidades
             </h2>
-            {data.deliveries.length === 0 ? (
+            {data.external ? (
+              <p className="mt-2 text-sm">
+                A êvi não enviou nada. {data.external} não recebe por email e a pessoa foi
+                encaminhada para os contactos dessa entidade.
+              </p>
+            ) : data.deliveries.length === 0 ? (
               <p className="mt-2 text-sm">Ainda não foi enviada a nenhuma entidade.</p>
             ) : (
               <ul className="mt-2 divide-y divide-border">
                 {data.deliveries.map((delivery) => (
                   <li key={delivery.name} className="py-3 text-sm">
-                    <strong className="block text-base">{delivery.name}</strong>
+                    <strong className="block text-base">
+                      {delivery.name}
+                      {delivery.copy ? " (cópia)" : ""}
+                    </strong>
                     {delivery.sentAt ? (
                       `Enviada em ${formatDate(delivery.sentAt)}`
                     ) : (
@@ -184,8 +192,8 @@ function ParticipationPage() {
 
           <div className="space-y-3">
             <ActionButton
-              variant={data.sent ? "secondary" : "primary"}
-              disabled={busy || data.sent}
+              variant={data.sent || data.external ? "secondary" : "primary"}
+              disabled={busy || data.sent || data.external !== null}
               onClick={() =>
                 void act(async () => {
                   const { sent } = await resend({ data: { id } });
@@ -197,7 +205,9 @@ function ParticipationPage() {
             >
               Repetir o envio
             </ActionButton>
-            {data.sent ? (
+            {data.external ? (
+              <Reason>Não se aplica: esta entidade só recebe pelos seus próprios meios.</Reason>
+            ) : data.sent ? (
               <Reason>Já foi enviada. Só é preciso repetir se um envio falhar.</Reason>
             ) : null}
             <ActionButton

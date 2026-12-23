@@ -9,12 +9,13 @@ import { canonical } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StepProgress, StepCard } from "@/components/vi/StepProgress";
 import { CategoryPicker } from "@/components/vi/CategoryPicker";
+import { CopyDetails, ExternalContacts } from "@/components/vi/ExternalNotice";
 import { TextField, TextAreaField } from "@/components/vi/Field";
 import { SummaryList } from "@/components/vi/SummaryList";
 import { StatusMessage } from "@/components/vi/StatusMessage";
 import { MediaPicker } from "@/components/vi/MediaPicker";
 import { useMediaUpload } from "@/hooks/use-media-upload";
-import { categoryName, type CategoryId } from "@/lib/categories";
+import { categoryName, externalFor, findCategory } from "@/lib/categories";
 import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
 import { userMessage } from "@/lib/errors";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/form-draft";
@@ -59,6 +60,8 @@ const STEPS = [
   "Identificação",
   "Revisão",
 ] as const;
+const DESCRIPTION_STEP = 2;
+const EXTERNAL_STEPS = ["Localização", "Categoria", "Descrição", "Revisão"] as const;
 
 const MapFallback = (
   <div className="flex h-64 w-full items-center justify-center rounded-xl border border-border bg-stone-warm/40 text-sm text-muted-foreground">
@@ -96,8 +99,9 @@ function ParticiparPage() {
   const [parishError, setParishError] = useState<string>();
 
   // Restantes passos
-  const [category, setCategory] = useState<CategoryId>();
+  const [category, setCategory] = useState<string>();
   const [description, setDescription] = useState("");
+  const external = externalFor(category);
   const media = useMediaUpload(draftId);
   const { files, uploading } = media;
   const [wantsFollowUp, setWantsFollowUp] = useState(false);
@@ -178,8 +182,8 @@ function ParticiparPage() {
           description: description.trim(),
           latitude: coords.latitude,
           longitude: coords.longitude,
-          media: files.map((file) => ({ path: file.path })),
-          ...(wantsFollowUp
+          media: external ? [] : files.map((file) => ({ path: file.path })),
+          ...(wantsFollowUp && !external
             ? { participantName: name.trim(), participantEmail: email.trim() }
             : {}),
           ...(turnstileToken ? { turnstileToken } : {}),
@@ -239,8 +243,10 @@ function ParticiparPage() {
   };
 
   const advance = () => {
-    setReached((current) => Math.max(current, step + 1));
-    void navigate({ search: { passo: step + 2 }, resetScroll: false });
+    // Sem envio, ninguém receberia fotografias nem contactos: passa logo à revisão
+    const next = external && step === DESCRIPTION_STEP ? STEPS.length - 1 : step + 1;
+    setReached((current) => Math.max(current, next));
+    void navigate({ search: { passo: next + 1 }, resetScroll: false });
   };
 
   /** Confirma o ponto e, se for abrangido, segue logo para o passo seguinte. */
@@ -271,10 +277,11 @@ function ParticiparPage() {
     }
   };
 
+  const warning = findCategory(category)?.warning;
   const isLast = step === STEPS.length - 1;
 
   const findErrors = (): Partial<Record<ErrorField, string>> => {
-    if (step === 1 && !category) return { category: "Escolha uma categoria." };
+    if (step === 1 && !category) return { category: "Escolha uma opção da lista." };
     if (step === 2 && description.trim().length < 10) {
       return { description: "Escreva pelo menos uma frase a descrever o problema." };
     }
@@ -296,6 +303,30 @@ function ParticiparPage() {
     advance();
   };
 
+  const details = coords
+    ? `${category ? categoryName(category) : ""}\n${description.trim()}\nLocal: ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}\nhttps://www.openstreetmap.org/?mlat=${coords.latitude.toFixed(5)}&mlon=${coords.longitude.toFixed(5)}#map=18/${coords.latitude.toFixed(5)}/${coords.longitude.toFixed(5)}`
+    : "";
+
+  if (result && external) {
+    return (
+      <PageShell title="Participação registada" back={{ to: "/", label: "Início" }}>
+        <h1 className="sr-only">Registada no mapa. Falta comunicar à entidade</h1>
+        <StepCard title={`Registada no mapa. Falta comunicar à ${external.name}`}>
+          <p className="text-sm text-muted-foreground">Identificador da participação</p>
+          <p className="font-display text-4xl font-extrabold tracking-tight">{result.publicId}</p>
+          <StatusMessage tone="aviso" title="A êvi não enviou nada a esta entidade">
+            {external.explanation} Use os contactos em baixo para que o problema seja tratado.
+          </StatusMessage>
+          <CopyDetails text={details} />
+          <ExternalContacts external={external} variant="accent" />
+          <ActionButton asChild variant="quiet">
+            <Link to="/mapa">Ver o mapa</Link>
+          </ActionButton>
+        </StepCard>
+      </PageShell>
+    );
+  }
+
   if (result) {
     return (
       <PageShell
@@ -315,6 +346,9 @@ function ParticiparPage() {
                 label: "Entidade destinatária",
                 value: result.authorities.join(", ") || "—",
               },
+              ...(result.copies.length > 0
+                ? [{ label: "Em cópia, para conhecimento", value: result.copies.join(", ") }]
+                : []),
             ]}
           />
 
@@ -356,7 +390,10 @@ function ParticiparPage() {
   return (
     <PageShell title="Participar" back={{ to: "/", label: "Início" }}>
       <h1 className="sr-only">Participar</h1>
-      <StepProgress steps={STEPS} current={step} />
+      <StepProgress
+        steps={external ? EXTERNAL_STEPS : STEPS}
+        current={external ? Math.min(step, EXTERNAL_STEPS.length - 1) : step}
+      />
 
       <div
         ref={stepRef}
@@ -443,7 +480,7 @@ function ParticiparPage() {
         {step === 1 ? (
           <StepCard
             title="Que tipo de problema é?"
-            help="Escolha a opção mais próxima. Se tiver dúvidas, escolha “Outro”."
+            help="Toque na categoria e escolha a opção mais próxima. Se tiver dúvidas, escolha “Outro”."
           >
             <CategoryPicker
               value={category}
@@ -451,8 +488,22 @@ function ParticiparPage() {
                 setCategory(value);
                 setErrors({});
               }}
-              legend="Categorias"
             />
+            {warning ? <StatusMessage tone="erro" title={warning} /> : null}
+            {external ? (
+              <div className="space-y-4 rounded-xl border-2 border-primary p-4">
+                <h3 className="text-xl font-extrabold">Isto é com a {external.name}</h3>
+                <p>{external.explanation} Por isso, a êvi não a pode enviar por si.</p>
+                <p>
+                  <strong>Pode registá-la na mesma no mapa da êvi.</strong> Continue: no fim
+                  mostramos-lhe os contactos e pode copiar o que escreveu.
+                </p>
+                <p className="border-t border-border pt-4 text-sm font-semibold">
+                  Se preferir sair já, sem registar no mapa:
+                </p>
+                <ExternalContacts external={external} />
+              </div>
+            ) : null}
             <FieldError message={errors.category} />
           </StepCard>
         ) : null}
@@ -561,7 +612,7 @@ function ParticiparPage() {
 
         {step === 5 ? (
           <StepCard
-            title="Confirme antes de enviar"
+            title={external ? "Confirme antes de registar" : "Confirme antes de enviar"}
             help="Verifique os dados. Pode voltar atrás e corrigir."
           >
             <SummaryList
@@ -581,22 +632,26 @@ function ParticiparPage() {
                   label: "Freguesia",
                   value: parish?.status === "abrangida" ? parish.parish : "—",
                 },
-                {
-                  label: "Fotografias e vídeo",
-                  value:
-                    files.length === 0
-                      ? "Sem ficheiros"
-                      : `${files.length} ficheiro${files.length > 1 ? "s" : ""}`,
-                },
-                {
-                  label: "Acompanhamento",
-                  value: wantsFollowUp ? `Sim — ${name} (${email})` : "Sem identificação",
-                },
+                ...(external
+                  ? [{ label: "Entidade", value: `${external.name}, a contactar por si` }]
+                  : [
+                      {
+                        label: "Fotografias e vídeo",
+                        value:
+                          files.length === 0
+                            ? "Sem ficheiros"
+                            : `${files.length} ficheiro${files.length > 1 ? "s" : ""}`,
+                      },
+                      {
+                        label: "Acompanhamento",
+                        value: wantsFollowUp ? `Sim — ${name} (${email})` : "Sem identificação",
+                      },
+                    ]),
               ]}
             />
             <p className="text-sm text-muted-foreground">
-              Ao enviar, a categoria, a descrição, a data e o local ficam visíveis no mapa público
-              durante seis meses. Saiba mais na{" "}
+              {external ? "Ao registar" : "Ao enviar"}, a categoria, a descrição, a data e o local
+              ficam visíveis no mapa público durante seis meses. Saiba mais na{" "}
               <Link to="/privacidade" target="_blank" className="font-semibold underline">
                 política de privacidade
               </Link>
@@ -619,6 +674,8 @@ function ParticiparPage() {
               <>
                 <Loader2 aria-hidden="true" className="animate-spin" /> A enviar…
               </>
+            ) : external ? (
+              "Registar no mapa e ver os contactos"
             ) : (
               "Enviar participação"
             )}
@@ -639,7 +696,7 @@ function ParticiparPage() {
           </ActionButton>
         ) : (
           <ActionButton variant="accent" onClick={goNext} disabled={step === 3 && uploading}>
-            Continuar
+            {external && step === 1 ? "Continuar e registar no mapa" : "Continuar"}
           </ActionButton>
         )}
 

@@ -1,4 +1,11 @@
-import { CATEGORY_IDS, CATEGORY_LABELS } from "@/lib/categories";
+import {
+  CATEGORIES,
+  CATEGORY_IDS,
+  EMAIL_CATEGORY_IDS,
+  categoryName,
+  externalFor,
+  findCategory,
+} from "@/lib/categories";
 import { chooseRecipients, type Competences } from "@/lib/routing";
 
 const names = (entities: Competences[]) =>
@@ -33,39 +40,62 @@ export function RoutingTable({
           </tr>
         </thead>
         <tbody>
-          {CATEGORY_IDS.map((category) => (
-            <tr key={category} className="border-b border-border align-top">
-              <th scope="row" className="py-3 pr-4 font-semibold">
-                {CATEGORY_LABELS[category]}
+          {CATEGORIES.flatMap((group) => [
+            <tr key={group.id}>
+              <th
+                scope="rowgroup"
+                colSpan={parishes.length + 1}
+                className="pb-1 pt-6 font-display text-base font-extrabold"
+              >
+                {group.label}
               </th>
-              {parishes.map((parish) => {
-                const recipients = chooseRecipients(entities, category, parish);
-                const byDefault = !recipients.some((entity) =>
-                  entity.categories.includes(category),
-                );
-                return (
-                  <td key={parish} className="py-3 pr-4">
-                    {recipients.length === 0 ? (
-                      <strong className="text-destructive">Ninguém</strong>
-                    ) : (
-                      recipients.map((entity) => (
-                        <span key={entity.id} className="block">
-                          {short(entity.name)}
-                        </span>
-                      ))
-                    )}
-                    {recipients.length > 1 ? (
-                      <span className="mt-1 inline-block rounded-md bg-flag px-2 py-0.5 text-xs font-bold text-flag-foreground">
-                        Recebem {recipients.length}
-                      </span>
-                    ) : byDefault && recipients.length > 0 ? (
-                      <span className="text-xs text-muted-foreground">por falta de outra</span>
-                    ) : null}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
+            </tr>,
+            ...CATEGORY_IDS.filter((id) => id === group.id || id.startsWith(`${group.id}/`)).map(
+              (category) => (
+                <tr key={`${category}:linha`} className="border-b border-border align-top">
+                  <th scope="row" className="py-3 pr-4 font-semibold">
+                    {category === group.id
+                      ? "O que não cabe nas outras"
+                      : findCategory(category)?.label}
+                  </th>
+                  {externalFor(category) ? (
+                    <td colSpan={parishes.length} className="py-3 pr-4 text-muted-foreground">
+                      {externalFor(category)?.name}, sem email: a pessoa é encaminhada
+                    </td>
+                  ) : (
+                    parishes.map((parish) => {
+                      const recipients = chooseRecipients(entities, category, parish);
+                      const byDefault = !recipients.some((entity) =>
+                        entity.categories.includes(category),
+                      );
+                      return (
+                        <td key={parish} className="py-3 pr-4">
+                          {recipients.length === 0 ? (
+                            <strong className="text-destructive">Ninguém</strong>
+                          ) : (
+                            recipients.map((entity) => (
+                              <span key={entity.id} className="block">
+                                {short(entity.name)}
+                              </span>
+                            ))
+                          )}
+                          {recipients.length > 1 ? (
+                            <span className="mt-1 inline-block rounded-md bg-flag px-2 py-0.5 text-xs font-bold text-flag-foreground">
+                              Recebem {recipients.length}
+                            </span>
+                          ) : byDefault && recipients.length > 0 ? (
+                            <span className="text-xs text-muted-foreground">
+                              por falta de outra
+                            </span>
+                          ) : null}
+                        </td>
+                      );
+                    })
+                  )}
+                </tr>
+              ),
+            ),
+          ])}
         </tbody>
       </table>
     </div>
@@ -89,7 +119,7 @@ export function RoutingChanges({
       .join();
   const groups = new Map<string, { where: string; change: string; categories: string[] }>();
 
-  for (const category of CATEGORY_IDS) {
+  for (const category of EMAIL_CATEGORY_IDS) {
     const byChange = new Map<string, string[]>();
     for (const parish of parishes) {
       const old = chooseRecipients(before, category, parish);
@@ -102,7 +132,7 @@ export function RoutingChanges({
       const place = where.length === parishes.length ? "Todo o concelho" : where.join(", ");
       const key = `${place}|${change}`;
       const group = groups.get(key) ?? { where: place, change, categories: [] };
-      group.categories.push(CATEGORY_LABELS[category]);
+      group.categories.push(categoryName(category));
       groups.set(key, group);
     }
   }
@@ -117,7 +147,7 @@ export function RoutingChanges({
         {Array.from(groups.values()).map((group) => (
           <li key={`${group.where}|${group.change}`}>
             <strong className="block">{group.change}</strong>
-            {group.where}: {group.categories.join(", ")}
+            {group.where}: {group.categories.join("; ")}
           </li>
         ))}
       </ul>

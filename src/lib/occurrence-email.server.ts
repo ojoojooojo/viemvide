@@ -34,6 +34,8 @@ export type OccurrenceEmailData = {
   mediaLinks: string[];
   participantName?: string | null | undefined;
   participantEmail?: string | null | undefined;
+  /** Só para conhecimento: nomes das entidades que têm de tratar do assunto. */
+  copyOf?: string[] | undefined;
 };
 
 function escapeHtml(value: string) {
@@ -57,7 +59,18 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
         ? data.participantEmail
         : "O participante não se identificou.";
 
-  const subject = `Participação ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  const subject = `${data.copyOf ? "Para conhecimento: participação" : "Participação"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  // As fotografias e os contactos só seguem para quem tem de tratar do assunto
+  const files = data.copyOf
+    ? "As fotografias e o contacto do participante, se existirem, seguem só para a entidade competente."
+    : "Sem fotografias ou vídeo.";
+  const contact = data.copyOf ? [] : [`Contacto do participante: ${contacto}`, ""];
+  const footer = data.copyOf
+    ? `Cópia para conhecimento, por ser um problema na sua freguesia. A participação foi enviada a: ${data.copyOf.join(", ")}.`
+    : "A participação foi enviada directamente à entidade destinatária.";
+  const reply = data.copyOf
+    ? "A sua resposta chega a quem gere a êvi."
+    : replyNote(data.participantEmail);
 
   const linhas = [
     `Identificador: ${data.publicId}`,
@@ -72,13 +85,12 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
     "",
     data.mediaLinks.length > 0
       ? `Fotografias e vídeo (ligações válidas ${MEDIA_LINK_DAYS} dias):\n${data.mediaLinks.join("\n")}`
-      : "Sem fotografias ou vídeo.",
+      : files,
     "",
-    `Contacto do participante: ${contacto}`,
-    "",
-    "A participação foi enviada directamente à entidade destinatária.",
+    ...contact,
+    footer,
     "A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
-    replyNote(data.participantEmail),
+    reply,
   ];
 
   const text = linhas.join("\n");
@@ -95,12 +107,12 @@ ${
     ? `<p><strong>Fotografias e vídeo</strong> (ligações válidas ${MEDIA_LINK_DAYS} dias):<br>${data.mediaLinks
         .map((link, index) => `<a href="${link}">Ficheiro ${index + 1}</a>`)
         .join("<br>")}</p>`
-    : "<p>Sem fotografias ou vídeo.</p>"
+    : `<p>${escapeHtml(files)}</p>`
 }
-<p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
+${data.copyOf ? "" : `<p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>`}
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
-<p style="font-size:13px;color:#666">A participação foi enviada directamente à entidade destinatária.<br>
-${escapeHtml(replyNote(data.participantEmail))}<br>
+<p style="font-size:13px;color:#666">${escapeHtml(footer)}<br>
+${escapeHtml(reply)}<br>
 A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
 
@@ -336,14 +348,18 @@ export async function sendManagerNotice(data: {
   description: string;
   parish: string;
   delivered: boolean;
+  /** Entidade que só recebe no seu site: a pessoa foi encaminhada. */
+  external?: string | undefined;
   manageCode: string;
 }): Promise<SendResult> {
   const to = process.env["VI_ADMIN_EMAIL"] ?? CONTACT_EMAIL;
   const url = `${SITE_URL}/gerir/${data.manageCode}`;
-  const state = data.delivered
-    ? "Enviada à entidade destinatária."
-    : "ATENÇÃO: ainda não foi enviada à entidade. A êvi volta a tentar.";
-  const subject = `${data.delivered ? "Nova participação" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  const state = data.external
+    ? `Registada no mapa. A êvi não enviou nada: ${data.external} não recebe por email e a pessoa foi encaminhada para os contactos dessa entidade.`
+    : data.delivered
+      ? "Enviada à entidade destinatária."
+      : "ATENÇÃO: ainda não foi enviada à entidade. A êvi volta a tentar.";
+  const subject = `${data.delivered || data.external ? "Nova participação" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
   const text = [
     state,
     "",
