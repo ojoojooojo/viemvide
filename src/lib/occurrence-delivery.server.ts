@@ -41,7 +41,7 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
     )
     .eq("id", occurrenceId)
     .single();
-  if (error || !occurrence) throw new Error("Ocorrência não encontrada.");
+  if (error || !occurrence) throw new Error("Participação não encontrada.");
 
   const [authorities, links, media] = await Promise.all([
     supabaseAdmin

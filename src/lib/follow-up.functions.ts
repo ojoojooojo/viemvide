@@ -139,7 +139,7 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
     const delivery = await deliverOccurrence(occurrence.id);
     if (!delivery.emailSent) {
       throw new Error(
-        "A ocorrência ainda não foi enviada à entidade, por isso não é possível juntar informação agora. Tente mais tarde.",
+        "A participação ainda não foi enviada à entidade, por isso não é possível juntar informação agora. Tente mais tarde.",
       );
     }
 
@@ -155,7 +155,7 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
       ...links.map((link) => (link.message_copy ?? "").split(UPDATE_MARK).length - 1),
     );
     if (previous >= MAX_UPDATES) {
-      throw new Error("Esta ocorrência já atingiu o limite de actualizações.");
+      throw new Error("Esta participação já atingiu o limite de actualizações.");
     }
 
     const stored =

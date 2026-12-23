@@ -49,6 +49,11 @@ function withSecurityHeaders(response: Response, request: Request): Response {
   const isPrivate = /^\/(ocorrencia|gerir)\//.test(new URL(request.url).pathname);
   secured.headers.set("x-content-type-options", "nosniff");
   secured.headers.set("strict-transport-security", "max-age=31536000");
+  // Só o editor da Lovable pode mostrar o site dentro de outra página
+  secured.headers.set(
+    "content-security-policy",
+    "frame-ancestors 'self' https://lovable.dev https://*.lovable.dev",
+  );
   secured.headers.set(
     "referrer-policy",
     isPrivate ? "no-referrer" : "strict-origin-when-cross-origin",

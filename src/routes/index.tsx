@@ -13,7 +13,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Comunique problemas no espaço público de Castelo de Vide. A Vi identifica a freguesia e envia a ocorrência directamente à entidade responsável.",
+          "Comunique problemas no espaço público de Castelo de Vide. A Vi identifica a freguesia e envia a participação directamente à entidade responsável.",
       },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Vi — Viu um problema? Vi." },
@@ -130,7 +130,7 @@ function Index() {
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
               <span>
                 Só se pedir para acompanhar é que fornece nome e email. Os seus dados são utilizados
-                apenas para essa ocorrência e não são publicados.
+                apenas para essa participação e não são publicados.
               </span>
             </li>
             <li className="flex gap-3">

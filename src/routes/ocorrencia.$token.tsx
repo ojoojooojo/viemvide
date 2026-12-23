@@ -183,7 +183,7 @@ function OcorrenciaPage() {
         </StatusMessage>
       ) : (
         <StatusMessage tone="sucesso" title="Comunicação enviada" className="mt-6">
-          A ocorrência foi enviada directamente à entidade destinatária.
+          A participação foi enviada directamente à entidade destinatária.
         </StatusMessage>
       )}
 
@@ -208,8 +208,8 @@ function OcorrenciaPage() {
 
       <StepCard
         className="mt-6"
-        title="Quer dizer alguma coisa sobre esta ocorrência?"
-        help="O que indicar aqui é enviado à entidade como declaração sua, com o seu nome e email se os tiver dado. A Vi não verifica nem confirma o estado da ocorrência."
+        title="Quer dizer alguma coisa sobre esta participação?"
+        help="O que indicar aqui é enviado à entidade como declaração sua, com o seu nome e email se os tiver dado. A Vi não verifica nem confirma se o problema se mantém."
       >
         <ActionButton
           variant="primary"

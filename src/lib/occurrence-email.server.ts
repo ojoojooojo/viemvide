@@ -10,19 +10,17 @@ const FROM = `Vi <ocorrencias@${SENDER_DOMAIN}>`;
 const SITE_URL = process.env["VI_SITE_URL"] ?? "https://castelodevide.org";
 
 /**
- * As respostas vão para o participante, se ele deu o contacto. Sem contacto, só
- * há endereço de resposta se existir uma caixa real configurada em VI_REPLY_TO.
+ * As respostas vão para o participante, se ele deu o contacto. Sem contacto, vão
+ * para a caixa da Vi, que é reencaminhada (Cloudflare Email Routing).
  */
 function replyAddress(participantEmail?: string | null) {
-  return participantEmail || process.env["VI_REPLY_TO"] || null;
+  return participantEmail || process.env["VI_REPLY_TO"] || `ocorrencias@${SENDER_DOMAIN}`;
 }
 
 function replyNote(participantEmail?: string | null) {
-  if (participantEmail) return "Ao responder a este email, responde directamente ao participante.";
-  const address = replyAddress();
-  return address
-    ? `Para responder, use este email: ${address}`
-    : "A participação é anónima: este endereço não recebe respostas.";
+  return participantEmail
+    ? "Ao responder a este email, responde directamente ao participante."
+    : "A participação é anónima: a sua resposta chega a quem gere a Vi, não ao participante.";
 }
 
 export type OccurrenceEmailData = {
@@ -59,7 +57,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
         ? data.participantEmail
         : "O participante não se identificou.";
 
-  const subject = `Ocorrência ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  const subject = `Participação ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
 
   const linhas = [
     `Identificador: ${data.publicId}`,
@@ -78,7 +76,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
     "",
     `Contacto do participante: ${contacto}`,
     "",
-    "A ocorrência foi enviada directamente à entidade destinatária.",
+    "A participação foi enviada directamente à entidade destinatária.",
     "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
     replyNote(data.participantEmail),
   ];
@@ -86,7 +84,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
   const text = linhas.join("\n");
 
   const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
-<h2 style="margin:0 0 16px">Ocorrência ${escapeHtml(data.publicId)}</h2>
+<h2 style="margin:0 0 16px">Participação ${escapeHtml(data.publicId)}</h2>
 <p><strong>Data e hora:</strong> ${escapeHtml(dataHora)}<br>
 <strong>Categoria:</strong> ${escapeHtml(data.categoryLabel)}<br>
 <strong>Freguesia:</strong> ${escapeHtml(data.parish)}<br>
@@ -101,7 +99,7 @@ ${
 }
 <p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
-<p style="font-size:13px;color:#666">A ocorrência foi enviada directamente à entidade destinatária.<br>
+<p style="font-size:13px;color:#666">A participação foi enviada directamente à entidade destinatária.<br>
 ${escapeHtml(replyNote(data.participantEmail))}<br>
 A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
@@ -125,13 +123,13 @@ export type OccurrenceUpdateData = {
 const UPDATE_STATEMENTS: Record<OccurrenceUpdateKind, string> = {
   mantem: "O participante indica que a situação se mantém.",
   resolvido: "O participante considera a situação resolvida.",
-  informacao: "O participante juntou informação adicional a esta ocorrência.",
+  informacao: "O participante juntou informação adicional a esta participação.",
 };
 
 export function buildUpdateMessage(data: OccurrenceUpdateData) {
   const agora = new Date().toLocaleString("pt-PT", { timeZone: "Europe/Lisbon" });
   const declaracao = UPDATE_STATEMENTS[data.kind];
-  const subject = `Actualização do participante — Ocorrência ${data.publicId}`;
+  const subject = `Actualização do participante — Participação ${data.publicId}`;
 
   const contacto =
     data.participantEmail && data.participantName
@@ -141,7 +139,7 @@ export function buildUpdateMessage(data: OccurrenceUpdateData) {
         : "O participante não se identificou.";
 
   const linhas = [
-    `Actualização do participante à ocorrência ${data.publicId}.`,
+    `O participante actualizou a participação ${data.publicId}.`,
     "",
     declaracao,
     "",
@@ -157,7 +155,7 @@ export function buildUpdateMessage(data: OccurrenceUpdateData) {
     "",
     `Contacto do participante: ${contacto}`,
     "",
-    "Esta é uma declaração do participante. A Vi não verifica nem confirma o estado da ocorrência.",
+    "Esta é uma declaração do participante. A Vi não verifica nem confirma se o problema se mantém.",
     "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
     replyNote(data.participantEmail),
   ];
@@ -165,7 +163,7 @@ export function buildUpdateMessage(data: OccurrenceUpdateData) {
   const text = linhas.join("\n");
 
   const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
-<h2 style="margin:0 0 16px">Actualização do participante — Ocorrência ${escapeHtml(data.publicId)}</h2>
+<h2 style="margin:0 0 16px">Actualização do participante — Participação ${escapeHtml(data.publicId)}</h2>
 <p style="font-size:16px"><strong>${escapeHtml(declaracao)}</strong></p>
 <p><strong>Data e hora da actualização:</strong> ${escapeHtml(agora)}<br>
 <strong>Categoria:</strong> ${escapeHtml(data.categoryLabel)}<br>
@@ -184,7 +182,7 @@ ${
 }
 <p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
-<p style="font-size:13px;color:#666">Esta é uma declaração do participante. A Vi não verifica nem confirma o estado da ocorrência.<br>
+<p style="font-size:13px;color:#666">Esta é uma declaração do participante. A Vi não verifica nem confirma se o problema se mantém.<br>
 ${escapeHtml(replyNote(data.participantEmail))}<br>
 A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
@@ -345,7 +343,7 @@ export async function sendManagerNotice(data: {
   const state = data.delivered
     ? "Enviada à entidade destinatária."
     : "ATENÇÃO: ainda não foi enviada à entidade. A Vi volta a tentar.";
-  const subject = `${data.delivered ? "Nova ocorrência" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
+  const subject = `${data.delivered ? "Nova participação" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
   const text = [
     state,
     "",
@@ -355,14 +353,14 @@ export async function sendManagerNotice(data: {
     "Ver ou ocultar do mapa:",
     url,
     "",
-    "Não reencaminhe este email: a ligação permite ocultar a ocorrência.",
+    "Não reencaminhe este email: a ligação permite ocultar a participação.",
   ].join("\n");
   const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
 <p><strong>${escapeHtml(data.publicId)}</strong> — ${escapeHtml(data.categoryLabel)} (${escapeHtml(data.parish)})<br>${escapeHtml(state)}</p>
 <p>Descrição, tal como aparece no mapa público:</p>
 <blockquote style="white-space:pre-wrap;border-left:3px solid #ccc;margin:0;padding-left:12px">${escapeHtml(data.description)}</blockquote>
 <p><a href="${escapeHtml(url)}">Ver ou ocultar do mapa</a></p>
-<p style="font-size:13px;color:#666">Não reencaminhe este email: a ligação permite ocultar a ocorrência.</p>
+<p style="font-size:13px;color:#666">Não reencaminhe este email: a ligação permite ocultar a participação.</p>
 </body></html>`;
   return sendViaResend(to, subject, text, html, `${data.publicId}:gestao`, null);
 }

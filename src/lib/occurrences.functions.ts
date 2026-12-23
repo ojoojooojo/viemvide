@@ -78,7 +78,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       throw new Error(
         parishResult.status === "fora-de-ambito"
           ? `Este ponto fica em ${parishResult.parish}, que não está abrangida pela Vi.`
-          : "A Vi destina-se a ocorrências no concelho de Castelo de Vide.",
+          : "A Vi destina-se a problemas no concelho de Castelo de Vide.",
       );
     }
 
@@ -98,8 +98,8 @@ export const submitOccurrence = createServerFn({ method: "POST" })
     });
     const isRepeat = insertError?.code === "23505";
     if (insertError && !isRepeat) {
-      console.error("Registar ocorrência:", insertError.message);
-      throw new Error("Não foi possível registar a ocorrência. Tente novamente.");
+      console.error("Registar participação:", insertError.message);
+      throw new Error("Não foi possível registar a participação. Tente novamente.");
     }
 
     const { data: occurrence } = await supabaseAdmin
@@ -108,7 +108,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       .eq("id", id)
       .maybeSingle();
     if (!occurrence) {
-      throw new Error("Não foi possível registar a ocorrência. Tente novamente.");
+      throw new Error("Não foi possível registar a participação. Tente novamente.");
     }
 
     // A partir daqui a ocorrência existe: nenhuma falha pode parecer que não existe

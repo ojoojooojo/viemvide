@@ -13,7 +13,7 @@ export type ManagedOccurrence = {
   visible: boolean;
 };
 
-const NOT_FOUND = "Esta ligação não corresponde a nenhuma ocorrência.";
+const NOT_FOUND = "Esta ligação não corresponde a nenhuma participação.";
 const codeSchema = z.object({ code: z.string().max(200) });
 
 export const getManagedOccurrence = createServerFn({ method: "POST" })

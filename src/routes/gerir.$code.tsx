@@ -13,7 +13,7 @@ import { getManagedOccurrence, setOccurrenceVisibility } from "@/lib/manage.func
 export const Route = createFileRoute("/gerir/$code")({
   head: () => ({
     meta: [
-      { title: "Gerir ocorrência — Vi" },
+      { title: "Gerir participação — Vi" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],
@@ -36,14 +36,14 @@ function GerirPage() {
 
   if (isPending) {
     return (
-      <PageShell title="Gerir ocorrência">
+      <PageShell title="Gerir participação">
         <StatusMessage tone="info" title="A carregar…" />
       </PageShell>
     );
   }
   if (!data) {
     return (
-      <PageShell title="Gerir ocorrência" back={{ to: "/", label: "Início" }}>
+      <PageShell title="Gerir participação" back={{ to: "/", label: "Início" }}>
         <StatusMessage tone="erro" title="Ligação não encontrada">
           Verifique se abriu a ligação completa que recebeu por email.
         </StatusMessage>
@@ -65,7 +65,7 @@ function GerirPage() {
   };
 
   return (
-    <PageShell title="Gerir ocorrência" back={{ to: "/mapa", label: "Mapa" }}>
+    <PageShell title="Gerir participação" back={{ to: "/mapa", label: "Mapa" }}>
       <h1 className="text-2xl font-bold text-foreground">{data.publicId}</h1>
       <StatusMessage
         tone={data.visible ? "info" : "aviso"}
@@ -74,7 +74,7 @@ function GerirPage() {
       >
         {data.visible
           ? "Oculte-a se a descrição tiver dados pessoais, ofensas ou não for um problema real."
-          : "A ocorrência continua guardada. Pode voltar a mostrá-la quando quiser."}
+          : "A participação continua guardada. Pode voltar a mostrá-la quando quiser."}
       </StatusMessage>
       <SummaryList
         className="mt-6"

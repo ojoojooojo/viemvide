@@ -20,19 +20,19 @@ bun run build
 |---|---|---|
 | `SUPABASE_URL` | Endereço da base de dados | Sim |
 | `SUPABASE_PUBLISHABLE_KEY` | Leitura pública | Sim |
-| `SUPABASE_SERVICE_ROLE_KEY` | Registar ocorrências (secreta) | Sim |
+| `SUPABASE_SERVICE_ROLE_KEY` | Registar participações (secreta) | Sim |
 | `RESEND_API_KEY` | Enviar emails (secreta) | Sim, para enviar |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Verificação anti-spam (definir as duas) | Recomendadas |
 | `VI_SENDER_DOMAIN` | Domínio do remetente; por omissão `castelodevide.org` | Não |
-| `VI_REPLY_TO` | Caixa real para respostas a participações anónimas | Não |
-| `VI_ADMIN_EMAIL` | Quem recebe o aviso de cada ocorrência; por omissão `castelovidense@gmail.com` | Não |
+| `VI_REPLY_TO` | Respostas a participações anónimas; por omissão `ocorrencias@castelodevide.org` | Não |
+| `VI_ADMIN_EMAIL` | Quem recebe o aviso de cada participação; por omissão `castelovidense@gmail.com` | Não |
 | `VI_SITE_URL` | Endereço usado nos emails; por omissão `https://castelodevide.org` | Não |
 
 A Lovable define as três primeiras. Noutro alojamento têm de ser configuradas à mão.
 
 ## Tarefas comuns
 
-- **Ocultar uma ocorrência do mapa:** abrir a ligação «Ver ou ocultar do mapa» do email de aviso.
+- **Ocultar uma participação do mapa:** abrir a ligação «Ver ou ocultar do mapa» do email de aviso.
 - **Mudar o email de uma entidade:** tabela `authorities`, coluna `email`.
 - **Dados pessoais:** nome, email, ficheiros e cópias dos emails são apagados 12 meses depois,
   a seguir às visitas ao mapa e aos envios (`src/lib/retention.server.ts`).

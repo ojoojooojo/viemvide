@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,7 +10,7 @@ import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
 import { categoryName } from "@/lib/categories";
 import { runHousekeeping } from "@/lib/housekeeping.functions";
-import { listPublicOccurrences } from "@/lib/public-occurrences.functions";
+import { listPublicOccurrences, type PublicOccurrence } from "@/lib/public-occurrences.functions";
 
 const OccurrencesMap = lazy(() => import("@/components/vi/OccurrencesMap"));
 
@@ -53,6 +53,13 @@ function formatDate(value: string) {
 function MapaPage() {
   const fetchOccurrences = useServerFn(listPublicOccurrences);
   const [category, setCategory] = useState<string>("todas");
+  const mapSection = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useState<{ item: PublicOccurrence; times: number } | null>(null);
+
+  const showOnMap = (item: PublicOccurrence) => {
+    setSelected((current) => ({ item, times: (current?.times ?? 0) + 1 }));
+    mapSection.current?.scrollIntoView({ block: "center" });
+  };
 
   const { data, isPending, isError } = useQuery({
     queryKey: ["public-occurrences"],
@@ -91,7 +98,10 @@ function MapaPage() {
               <button
                 key={value}
                 type="button"
-                onClick={() => setCategory(value)}
+                onClick={() => {
+                  setCategory(value);
+                  setSelected(null);
+                }}
                 aria-pressed={active}
                 className={`min-h-[44px] rounded-full border px-4 py-1.5 text-sm font-medium transition-colors ${
                   active
@@ -106,13 +116,13 @@ function MapaPage() {
         </div>
       ) : null}
 
-      <div className="mt-6">
+      <div ref={mapSection} className="mt-6">
         {isPending ? (
           MapFallback
         ) : (
           <ClientOnly fallback={MapFallback}>
             <Suspense fallback={MapFallback}>
-              <OccurrencesMap items={items} />
+              <OccurrencesMap items={items} selected={selected} />
             </Suspense>
           </ClientOnly>
         )}
@@ -146,6 +156,14 @@ function MapaPage() {
                   <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">
                     {item.description}
                   </p>
+                  <button
+                    type="button"
+                    onClick={() => showOnMap(item)}
+                    aria-label={`Ver ${item.publicId} no mapa`}
+                    className="mt-1 inline-flex min-h-[44px] items-center text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    Ver no mapa
+                  </button>
                 </div>
               </div>
             </li>

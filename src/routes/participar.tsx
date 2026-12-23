@@ -190,7 +190,9 @@ function ParticiparPage() {
       housekeeping({ data: { files: true } }).catch(() => undefined);
       window.scrollTo(0, 0);
     } catch (error) {
-      setSubmitError(userMessage(error, "Não foi possível enviar a ocorrência. Tente novamente."));
+      setSubmitError(
+        userMessage(error, "Não foi possível enviar a participação. Tente novamente."),
+      );
       // Cada verificação anti-spam só serve uma vez: pedir outra
       setTurnstileToken(null);
       setAttempt((current) => current + 1);
@@ -297,12 +299,12 @@ function ParticiparPage() {
   if (result) {
     return (
       <PageShell
-        title={result.emailSent ? "Ocorrência enviada" : "Ocorrência registada"}
+        title={result.emailSent ? "Participação enviada" : "Participação registada"}
         back={{ to: "/", label: "Início" }}
       >
-        <h1 className="sr-only">A sua ocorrência foi registada</h1>
-        <StepCard title="A sua ocorrência foi registada">
-          <p className="text-sm text-muted-foreground">Identificador da ocorrência</p>
+        <h1 className="sr-only">A sua participação foi registada</h1>
+        <StepCard title="A sua participação foi registada">
+          <p className="text-sm text-muted-foreground">Identificador da participação</p>
           <p className="font-display text-4xl font-extrabold tracking-tight">{result.publicId}</p>
 
           <SummaryList
@@ -318,12 +320,13 @@ function ParticiparPage() {
 
           {result.emailSent ? (
             <StatusMessage tone="sucesso" title="Comunicação enviada">
-              A ocorrência foi enviada directamente à entidade destinatária.
+              A participação foi enviada directamente à entidade destinatária.
             </StatusMessage>
           ) : (
             <StatusMessage tone="aviso" title="Comunicação por enviar">
-              A ocorrência ficou registada com o identificador {result.publicId}, mas a comunicação
-              à entidade destinatária ainda não foi enviada. Fica guardada e a Vi volta a tentar.
+              A participação ficou registada com o identificador {result.publicId}, mas a
+              comunicação à entidade destinatária ainda não foi enviada. Fica guardada e a Vi volta
+              a tentar.
             </StatusMessage>
           )}
 
@@ -428,7 +431,7 @@ function ParticiparPage() {
 
             {parish?.status === "fora-do-concelho" ? (
               <StatusMessage tone="aviso" title="Fora do concelho">
-                A Vi destina-se a ocorrências no concelho de Castelo de Vide. Pode corrigir a
+                A Vi destina-se a problemas no concelho de Castelo de Vide. Pode corrigir a
                 localização no mapa.
               </StatusMessage>
             ) : null}
@@ -498,7 +501,7 @@ function ParticiparPage() {
 
         {step === 4 ? (
           <StepCard
-            title="Quer acompanhar esta ocorrência?"
+            title="Quer acompanhar esta participação?"
             help="Não é obrigatório e nunca precisa de criar conta nem palavra-passe."
           >
             <label className="flex min-h-[56px] cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4">
@@ -511,13 +514,15 @@ function ParticiparPage() {
                 }}
                 className="size-5 accent-[var(--color-primary)]"
               />
-              <span className="text-base font-semibold">Sim, quero acompanhar esta ocorrência</span>
+              <span className="text-base font-semibold">
+                Sim, quero acompanhar esta participação
+              </span>
             </label>
 
             {wantsFollowUp ? (
               <>
                 <p className="rounded-xl border border-border bg-secondary p-4 text-sm font-medium">
-                  Os seus dados são utilizados apenas para esta ocorrência e não são publicados. O
+                  Os seus dados são utilizados apenas para esta participação e não são publicados. O
                   nome e o email seguem para a entidade destinatária, para lhe poder responder.
                 </p>
                 <TextField
@@ -615,7 +620,7 @@ function ParticiparPage() {
                 <Loader2 aria-hidden="true" className="animate-spin" /> A enviar…
               </>
             ) : (
-              "Enviar ocorrência"
+              "Enviar participação"
             )}
           </ActionButton>
         ) : step === 0 ? (
@@ -696,7 +701,7 @@ function FollowUpLink({ token, sentTo }: { token: string; sentTo: string | null 
       </ActionButton>
       <ActionButton asChild variant="secondary">
         <Link to="/ocorrencia/$token" params={{ token }}>
-          Acompanhar a ocorrência
+          Acompanhar a participação
         </Link>
       </ActionButton>
     </>
