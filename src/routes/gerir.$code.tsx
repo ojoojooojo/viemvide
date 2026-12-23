@@ -13,7 +13,7 @@ import { getManagedOccurrence, setOccurrenceVisibility } from "@/lib/manage.func
 export const Route = createFileRoute("/gerir/$code")({
   head: () => ({
     meta: [
-      { title: "Gerir participação — Vi" },
+      { title: "Gerir participação — êvi" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
     ],

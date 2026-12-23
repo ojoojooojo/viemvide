@@ -6,12 +6,12 @@ import { CONTACT_EMAIL } from "@/lib/site";
  * erro claro e a ocorrência fica guardada para nova tentativa.
  */
 const SENDER_DOMAIN = process.env["VI_SENDER_DOMAIN"] ?? "castelodevide.org";
-const FROM = `Vi <ocorrencias@${SENDER_DOMAIN}>`;
+const FROM = `êvi <ocorrencias@${SENDER_DOMAIN}>`;
 const SITE_URL = process.env["VI_SITE_URL"] ?? "https://castelodevide.org";
 
 /**
  * As respostas vão para o participante, se ele deu o contacto. Sem contacto, vão
- * para a caixa da Vi, que é reencaminhada (Cloudflare Email Routing).
+ * para a caixa da êvi, que é reencaminhada (Cloudflare Email Routing).
  */
 function replyAddress(participantEmail?: string | null) {
   return participantEmail || process.env["VI_REPLY_TO"] || `ocorrencias@${SENDER_DOMAIN}`;
@@ -20,7 +20,7 @@ function replyAddress(participantEmail?: string | null) {
 function replyNote(participantEmail?: string | null) {
   return participantEmail
     ? "Ao responder a este email, responde directamente ao participante."
-    : "A participação é anónima: a sua resposta chega a quem gere a Vi, não ao participante.";
+    : "A participação é anónima: a sua resposta chega a quem gere a êvi, não ao participante.";
 }
 
 export type OccurrenceEmailData = {
@@ -77,7 +77,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
     `Contacto do participante: ${contacto}`,
     "",
     "A participação foi enviada directamente à entidade destinatária.",
-    "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
+    "A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
     replyNote(data.participantEmail),
   ];
 
@@ -101,7 +101,7 @@ ${
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
 <p style="font-size:13px;color:#666">A participação foi enviada directamente à entidade destinatária.<br>
 ${escapeHtml(replyNote(data.participantEmail))}<br>
-A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
+A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
 
   return { subject, text, html };
@@ -155,8 +155,8 @@ export function buildUpdateMessage(data: OccurrenceUpdateData) {
     "",
     `Contacto do participante: ${contacto}`,
     "",
-    "Esta é uma declaração do participante. A Vi não verifica nem confirma se o problema se mantém.",
-    "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
+    "Esta é uma declaração do participante. A êvi não verifica nem confirma se o problema se mantém.",
+    "A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
     replyNote(data.participantEmail),
   ];
 
@@ -182,9 +182,9 @@ ${
 }
 <p><strong>Contacto do participante:</strong> ${escapeHtml(contacto)}</p>
 <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
-<p style="font-size:13px;color:#666">Esta é uma declaração do participante. A Vi não verifica nem confirma se o problema se mantém.<br>
+<p style="font-size:13px;color:#666">Esta é uma declaração do participante. A êvi não verifica nem confirma se o problema se mantém.<br>
 ${escapeHtml(replyNote(data.participantEmail))}<br>
-A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
+A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
 
   return { subject, text, html };
@@ -306,7 +306,7 @@ export async function sendFollowUpLinkEmail(
   const url = `${SITE_URL}/ocorrencia/${data.followUpToken}`;
   const subject = `A sua participação ${data.publicId} — ligação para acompanhar`;
   const text = [
-    `A sua participação ${data.publicId} (${data.categoryLabel}) ficou registada na Vi.`,
+    `A sua participação ${data.publicId} (${data.categoryLabel}) ficou registada na êvi.`,
     "",
     "Use esta ligação para a acompanhar ou juntar informação:",
     url,
@@ -314,20 +314,20 @@ export async function sendFollowUpLinkEmail(
     "A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe. Funciona durante 12 meses.",
     "Se não fez esta participação, ignore este email.",
     "",
-    "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
+    "A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
   ].join("\n");
   const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
-<p>A sua participação <strong>${escapeHtml(data.publicId)}</strong> (${escapeHtml(data.categoryLabel)}) ficou registada na Vi.</p>
+<p>A sua participação <strong>${escapeHtml(data.publicId)}</strong> (${escapeHtml(data.categoryLabel)}) ficou registada na êvi.</p>
 <p><a href="${escapeHtml(url)}">Acompanhar a participação ou juntar informação</a></p>
 <p>A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe. Funciona durante 12 meses.<br>
 Se não fez esta participação, ignore este email.</p>
-<p style="font-size:13px;color:#666">A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
+<p style="font-size:13px;color:#666">A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;
   return sendViaResend(to, subject, text, html, `${data.publicId}:acompanhar`, null);
 }
 
 /**
- * Avisa quem gere a Vi de cada ocorrência nova, com a ligação para a ocultar do
+ * Avisa quem gere a êvi de cada ocorrência nova, com a ligação para a ocultar do
  * mapa. Não inclui o nome nem o email do participante.
  */
 export async function sendManagerNotice(data: {
@@ -342,7 +342,7 @@ export async function sendManagerNotice(data: {
   const url = `${SITE_URL}/gerir/${data.manageCode}`;
   const state = data.delivered
     ? "Enviada à entidade destinatária."
-    : "ATENÇÃO: ainda não foi enviada à entidade. A Vi volta a tentar.";
+    : "ATENÇÃO: ainda não foi enviada à entidade. A êvi volta a tentar.";
   const subject = `${data.delivered ? "Nova participação" : "Por enviar"} ${data.publicId} — ${data.categoryLabel} (${data.parish})`;
   const text = [
     state,

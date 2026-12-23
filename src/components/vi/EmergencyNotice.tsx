@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 
-/** A Vi só envia emails: ninguém garante uma resposta imediata. */
+/** A êvi só envia emails: ninguém garante uma resposta imediata. */
 export function EmergencyNotice({ className }: { className?: string }) {
   return (
     <p
@@ -16,7 +16,7 @@ export function EmergencyNotice({ className }: { className?: string }) {
         </a>
         .
       </strong>{" "}
-      A Vi não é um serviço de urgência.
+      A êvi não é um serviço de urgência.
     </p>
   );
 }

@@ -17,13 +17,13 @@ const OccurrencesMap = lazy(() => import("@/components/vi/OccurrencesMap"));
 export const Route = createFileRoute("/mapa")({
   head: () => ({
     meta: [
-      { title: "Mapa de participações — Vi" },
+      { title: "Mapa de participações — êvi" },
       {
         name: "description",
         content:
           "Veja no mapa as participações públicas comunicadas no concelho de Castelo de Vide.",
       },
-      { property: "og:title", content: "Mapa de participações — Vi" },
+      { property: "og:title", content: "Mapa de participações — êvi" },
       {
         property: "og:description",
         content: "Participações públicas comunicadas em Castelo de Vide.",

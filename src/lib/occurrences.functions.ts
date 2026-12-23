@@ -77,8 +77,8 @@ export const submitOccurrence = createServerFn({ method: "POST" })
     if (parishResult.status !== "abrangida") {
       throw new Error(
         parishResult.status === "fora-de-ambito"
-          ? `Este ponto fica em ${parishResult.parish}, que não está abrangida pela Vi.`
-          : "A Vi destina-se a problemas no concelho de Castelo de Vide.",
+          ? `Este ponto fica em ${parishResult.parish}, que não está abrangida pela êvi.`
+          : "A êvi destina-se a problemas no concelho de Castelo de Vide.",
       );
     }
 

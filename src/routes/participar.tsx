@@ -34,15 +34,15 @@ export const Route = createFileRoute("/participar")({
   validateSearch: (search: Record<string, unknown>) => searchSchema.parse(search),
   head: () => ({
     meta: [
-      { title: "Participar — Vi" },
+      { title: "Participar — êvi" },
       {
         name: "description",
         content: "Comunique em poucos passos um problema no espaço público de Castelo de Vide.",
       },
-      { property: "og:title", content: "Participar — Vi" },
+      { property: "og:title", content: "Participar — êvi" },
       {
         property: "og:description",
-        content: "Diga onde é e o que se passa. A Vi envia à entidade destinatária.",
+        content: "Diga onde é e o que se passa. A êvi envia à entidade destinatária.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -325,7 +325,7 @@ function ParticiparPage() {
           ) : (
             <StatusMessage tone="aviso" title="Comunicação por enviar">
               A participação ficou registada com o identificador {result.publicId}, mas a
-              comunicação à entidade destinatária ainda não foi enviada. Fica guardada e a Vi volta
+              comunicação à entidade destinatária ainda não foi enviada. Fica guardada e a êvi volta
               a tentar.
             </StatusMessage>
           )}
@@ -368,7 +368,7 @@ function ParticiparPage() {
         {step === 0 ? (
           <StepCard
             title="O problema está aqui?"
-            help="Ponha o marcador no local do problema. A Vi identifica a freguesia por si."
+            help="Ponha o marcador no local do problema. A êvi identifica a freguesia por si."
           >
             <EmergencyNotice />
 
@@ -423,15 +423,15 @@ function ParticiparPage() {
             ) : null}
 
             {parish?.status === "fora-de-ambito" ? (
-              <StatusMessage tone="aviso" title="Local não abrangido pela Vi">
-                Este ponto fica em {parish.parish}, que não está abrangida pela Vi. Pode corrigir a
+              <StatusMessage tone="aviso" title="Local não abrangido pela êvi">
+                Este ponto fica em {parish.parish}, que não está abrangida pela êvi. Pode corrigir a
                 localização no mapa.
               </StatusMessage>
             ) : null}
 
             {parish?.status === "fora-do-concelho" ? (
               <StatusMessage tone="aviso" title="Fora do concelho">
-                A Vi destina-se a problemas no concelho de Castelo de Vide. Pode corrigir a
+                A êvi destina-se a problemas no concelho de Castelo de Vide. Pode corrigir a
                 localização no mapa.
               </StatusMessage>
             ) : null}

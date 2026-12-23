@@ -5,5 +5,5 @@ export function canonical(path: string) {
   return { rel: "canonical", href: `${SITE_URL}${path}` };
 }
 
-/** Contacto público da Vi. */
+/** Contacto público da êvi. */
 export const CONTACT_EMAIL = "castelovidense@gmail.com";

@@ -22,7 +22,7 @@ export function PageShell({
           <Link
             to="/"
             className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label="Vi — página inicial"
+            aria-label="êvi — página inicial"
           >
             <ViLogo />
           </Link>
@@ -47,8 +47,8 @@ export function PageShell({
 
       <footer className="border-t border-border bg-lime-wash">
         <div className="mx-auto w-full max-w-screen-sm px-4 py-6 text-xs leading-relaxed text-muted-foreground">
-          A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia. É um facilitador
-          de comunicação entre cidadão e entidade, no concelho de Castelo de Vide.{" "}
+          A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia. É um
+          facilitador de comunicação entre cidadão e entidade, no concelho de Castelo de Vide.{" "}
           <Link to="/privacidade" className="font-semibold underline">
             Política de privacidade
           </Link>

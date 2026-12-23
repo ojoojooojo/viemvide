@@ -6,15 +6,15 @@ import { canonical, CONTACT_EMAIL } from "@/lib/site";
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
     meta: [
-      { title: "Privacidade — Vi" },
+      { title: "Privacidade — êvi" },
       {
         name: "description",
-        content: "Que dados a Vi recolhe, para que os usa, quem os recebe e quando são apagados.",
+        content: "Que dados a êvi recolhe, para que os usa, quem os recebe e quando são apagados.",
       },
-      { property: "og:title", content: "Privacidade — Vi" },
+      { property: "og:title", content: "Privacidade — êvi" },
       {
         property: "og:description",
-        content: "Que dados a Vi recolhe, para que os usa, quem os recebe e quando são apagados.",
+        content: "Que dados a êvi recolhe, para que os usa, quem os recebe e quando são apagados.",
       },
     ],
     links: [canonical("/privacidade")],
@@ -45,7 +45,7 @@ function PrivacidadePage() {
   return (
     <PageShell title="Privacidade" back={{ to: "/", label: "Início" }}>
       <h1 className="text-2xl font-bold text-foreground">Política de privacidade</h1>
-      <p className="mt-4 text-base leading-relaxed">A Vi é um projecto independente.</p>
+      <p className="mt-4 text-base leading-relaxed">A êvi é um projecto independente.</p>
       <p className="mt-3 text-base leading-relaxed">
         Contacto: <ContactLink />. Não é um serviço da Câmara Municipal nem das Juntas de Freguesia.
       </p>
@@ -90,7 +90,7 @@ function PrivacidadePage() {
             tiver indicado. Cada entidade conserva o que recebe segundo as suas próprias regras.
           </li>
           <li>
-            Os serviços técnicos que fazem funcionar a Vi: Lovable e Supabase (alojamento e base de
+            Os serviços técnicos que fazem funcionar a êvi: Lovable e Supabase (alojamento e base de
             dados), Resend (email) e Cloudflare (protecção contra robôs).
           </li>
           <li>O OpenStreetMap, que recebe o seu endereço IP ao mostrar o mapa.</li>
@@ -103,8 +103,8 @@ function PrivacidadePage() {
 
       <Section title="Durante quanto tempo">
         <p>
-          Apagamos da Vi o nome, o email, as fotografias e os vídeos 12 meses após a participação. A
-          ligação para acompanhar deixa de funcionar na mesma altura. Os restantes dados ficam em
+          Apagamos da êvi o nome, o email, as fotografias e os vídeos 12 meses após a participação.
+          A ligação para acompanhar deixa de funcionar na mesma altura. Os restantes dados ficam em
           arquivo, sem identificação.
         </p>
       </Section>

@@ -18,15 +18,15 @@ import { getOccurrenceByToken, submitOccurrenceUpdate } from "@/lib/follow-up.fu
 export const Route = createFileRoute("/ocorrencia/$token")({
   head: () => ({
     meta: [
-      { title: "Acompanhar participação — Vi" },
+      { title: "Acompanhar participação — êvi" },
       {
         name: "description",
-        content: "Página privada de acompanhamento de uma participação enviada através da Vi.",
+        content: "Página privada de acompanhamento de uma participação enviada através da êvi.",
       },
-      { property: "og:title", content: "Acompanhar participação — Vi" },
+      { property: "og:title", content: "Acompanhar participação — êvi" },
       {
         property: "og:description",
-        content: "Acompanhe em privado a participação que enviou pela Vi.",
+        content: "Acompanhe em privado a participação que enviou pela êvi.",
       },
       { name: "robots", content: "noindex, nofollow" },
       { name: "referrer", content: "no-referrer" },
@@ -178,7 +178,7 @@ function OcorrenciaPage() {
 
       {porEnviar ? (
         <StatusMessage tone="aviso" title="Comunicação por enviar" className="mt-6">
-          A participação está registada, mas ainda não chegou à entidade destinatária. A Vi volta a
+          A participação está registada, mas ainda não chegou à entidade destinatária. A êvi volta a
           tentar.
         </StatusMessage>
       ) : (
@@ -209,7 +209,7 @@ function OcorrenciaPage() {
       <StepCard
         className="mt-6"
         title="Quer dizer alguma coisa sobre esta participação?"
-        help="O que indicar aqui é enviado à entidade como declaração sua, com o seu nome e email se os tiver dado. A Vi não verifica nem confirma se o problema se mantém."
+        help="O que indicar aqui é enviado à entidade como declaração sua, com o seu nome e email se os tiver dado. A êvi não verifica nem confirma se o problema se mantém."
       >
         <ActionButton
           variant="primary"

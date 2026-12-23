@@ -1,7 +1,7 @@
-# Vi
+# êvi
 
 Aplicação independente de participação cívica para o concelho de Castelo de Vide.
-«Viu um problema? Vi.» — https://castelodevide.org
+«Viu um problema? êvi» — https://castelodevide.org
 
 React, TanStack Start, Tailwind e Supabase (Lovable Cloud).
 

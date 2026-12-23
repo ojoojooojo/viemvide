@@ -3,26 +3,25 @@ import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
 import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
-import { ViMark } from "@/components/vi/ViLogo";
 import { canonical } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Vi — Viu um problema? Vi." },
+      { title: "êvi em Castelo de Vide" },
       {
         name: "description",
         content:
-          "Comunique problemas no espaço público de Castelo de Vide. A Vi identifica a freguesia e envia a participação directamente à entidade responsável.",
+          "Comunique problemas no espaço público de Castelo de Vide. A êvi identifica a freguesia e envia a participação directamente à entidade responsável.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:title", content: "Vi — Viu um problema? Vi." },
+      { property: "og:title", content: "êvi em Castelo de Vide" },
       {
         property: "og:description",
         content:
           "Comunique problemas no espaço público de Castelo de Vide, em segundos. Simples, sem registo e independente.",
       },
-      { name: "twitter:title", content: "Vi — Viu um problema? Vi." },
+      { name: "twitter:title", content: "êvi em Castelo de Vide" },
       {
         name: "twitter:description",
         content: "Comunique problemas no espaço público de Castelo de Vide, em segundos.",
@@ -39,10 +38,12 @@ function Index() {
       <main className="mx-auto w-full max-w-screen-sm flex-1">
         {/* 1. Hero */}
         <div className="px-5 pb-10 pt-16">
-          <ViMark className="size-14 text-primary" aria-hidden="true" />
-          <h1 className="mt-6 text-5xl font-extrabold tracking-tight text-foreground">Vi</h1>
-          <p className="mt-3 text-2xl font-semibold leading-snug text-foreground">
-            Viu um problema? Vi.
+          <h1 className="text-foreground">
+            <span className="block text-7xl font-extrabold tracking-tight text-primary">êvi</span>{" "}
+            <span className="mt-1 block text-lg font-semibold">em Castelo de Vide</span>
+          </h1>
+          <p className="mt-8 text-2xl font-semibold leading-snug text-foreground">
+            Viu um problema? êvi
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
             Comunique problemas no espaço público de Castelo de Vide, em segundos.
@@ -65,20 +66,20 @@ function Index() {
           <EmergencyNotice className="mt-6" />
         </div>
 
-        {/* 2. O que é a Vi? */}
+        {/* 2. O que é a êvi? */}
         <section
           aria-labelledby="o-que-e-a-vi"
           className="border-t border-border bg-card px-5 py-10"
         >
           <h2 id="o-que-e-a-vi" className="text-xl font-bold tracking-tight text-foreground">
-            O que é a Vi?
+            O que é a êvi?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
-            A Vi é uma forma simples de comunicar problemas no espaço público — iluminação avariada,
-            lixo na rua, calçada danificada — directamente às entidades responsáveis.
+            A êvi é uma forma simples de comunicar problemas no espaço público — iluminação
+            avariada, lixo na rua, calçada danificada — directamente às entidades responsáveis.
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-            Diga onde está e o que se passa. A Vi identifica a freguesia e envia a sua participação
+            Diga onde está e o que se passa. A êvi identifica a freguesia e envia a sua participação
             à entidade competente. Não tem de saber quem trata do assunto.
           </p>
         </section>
@@ -95,7 +96,7 @@ function Index() {
             {[
               <>Indica onde está o problema.</>,
               <>Escolhe a categoria e descreve o que se passa.</>,
-              <>A Vi envia a participação directamente à entidade responsável.</>,
+              <>A êvi envia a participação directamente à entidade responsável.</>,
               <>Se quiser, acompanha a situação através de uma ligação privada.</>,
             ].map((step, index) => (
               <li key={index} className="flex gap-4">
@@ -152,7 +153,7 @@ function Index() {
             Independência
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
-            A Vi é um projecto independente. Não é um canal oficial da autarquia nem substitui os
+            A êvi é um projecto independente. Não é um canal oficial da autarquia nem substitui os
             canais oficiais do município.
           </p>
           <p className="mt-4 text-base leading-relaxed text-muted-foreground">
@@ -181,7 +182,7 @@ function Index() {
             </ActionButton>
           </div>
           <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-            A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.{" "}
+            A êvi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.{" "}
             <Link to="/privacidade" className="font-semibold underline">
               Política de privacidade
             </Link>
