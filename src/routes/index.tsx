@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
-import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
 import { ViLogo } from "@/components/vi/ViLogo";
 import { canonical } from "@/lib/site";
 
@@ -68,15 +67,8 @@ function Index() {
           </div>
         </div>
 
-        <div className="page-x bg-background py-6">
-          <EmergencyNotice />
-        </div>
-
         {/* 2. O que é a êvi? */}
-        <section
-          aria-labelledby="o-que-e-a-vi"
-          className="border-t border-border bg-card page-x py-10"
-        >
+        <section aria-labelledby="o-que-e-a-vi" className="bg-card page-x py-10">
           <h2 id="o-que-e-a-vi" className="text-2xl font-extrabold text-foreground">
             O que é a êvi?
           </h2>
