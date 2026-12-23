@@ -58,11 +58,17 @@ export function useMediaUpload(draftId: string) {
     removeDraft({ data: { path } }).catch(() => undefined);
   };
 
+  /** Repõe ficheiros já carregados, depois de a página recarregar. */
+  const restore = (saved: UploadedFile[]) => {
+    setFiles(saved);
+    count.current = saved.length;
+  };
+
   const reset = () => {
     setFiles([]);
     count.current = 0;
     setError(undefined);
   };
 
-  return { files, uploading, error, add, remove, reset };
+  return { files, uploading, error, add, remove, restore, reset };
 }

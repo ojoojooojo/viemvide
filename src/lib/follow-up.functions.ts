@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { categoryName } from "@/lib/categories";
+import { isExpired } from "@/lib/expiry";
 import { MAX_FILES } from "@/lib/media";
 import { parseInput } from "@/lib/validation";
 
@@ -38,6 +39,8 @@ export type FollowUpOccurrence = {
 };
 
 const NOT_FOUND = "Esta ligação não corresponde a nenhuma participação.";
+const EXPIRED =
+  "Esta ligação já expirou: funciona durante 12 meses após a participação. Se o problema continua, faça uma nova participação.";
 
 /**
  * Lê a ocorrência apenas pelo token privado de acompanhamento.
@@ -56,6 +59,7 @@ export const getOccurrenceByToken = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (!occurrence) throw new Error(NOT_FOUND);
+    if (isExpired(occurrence.created_at)) throw new Error(EXPIRED);
 
     const { data: mediaRows } = await supabaseAdmin
       .from("media")
@@ -121,10 +125,11 @@ export const submitOccurrenceUpdate = createServerFn({ method: "POST" })
 
     const { data: occurrence } = await supabaseAdmin
       .from("occurrences")
-      .select("id, public_id, category, parish, participant_name, participant_email")
+      .select("id, public_id, created_at, category, parish, participant_name, participant_email")
       .eq("follow_up_token", data.token)
       .maybeSingle();
     if (!occurrence) throw new Error(NOT_FOUND);
+    if (isExpired(occurrence.created_at)) throw new Error(EXPIRED);
 
     if (data.kind === "informacao" && !data.note && data.media.length === 0) {
       throw new Error("Escreva a informação adicional ou junte uma fotografia.");

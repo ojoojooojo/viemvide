@@ -1,4 +1,4 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { createFileRoute, ClientOnly, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,6 +9,7 @@ import { canonical } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
 import { categoryName } from "@/lib/categories";
+import { runHousekeeping } from "@/lib/housekeeping.functions";
 import { listPublicOccurrences } from "@/lib/public-occurrences.functions";
 
 const OccurrencesMap = lazy(() => import("@/components/vi/OccurrencesMap"));
@@ -57,6 +58,13 @@ function MapaPage() {
     queryKey: ["public-occurrences"],
     queryFn: () => fetchOccurrences(),
   });
+
+  // Depois de mostrar o mapa, sem esperar pela resposta
+  const housekeeping = useServerFn(runHousekeeping);
+  const loaded = data !== undefined;
+  useEffect(() => {
+    if (loaded) housekeeping({ data: { files: false } }).catch(() => undefined);
+  }, [loaded, housekeeping]);
 
   const items = useMemo(() => {
     const all = data ?? [];

@@ -313,7 +313,7 @@ export async function sendFollowUpLinkEmail(
     "Use esta ligação para a acompanhar ou juntar informação:",
     url,
     "",
-    "A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe.",
+    "A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe. Funciona durante 12 meses.",
     "Se não fez esta participação, ignore este email.",
     "",
     "A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.",
@@ -321,7 +321,7 @@ export async function sendFollowUpLinkEmail(
   const html = `<!doctype html><html lang="pt-PT"><body style="font-family:system-ui,sans-serif;color:#2b2b2b;line-height:1.5">
 <p>A sua participação <strong>${escapeHtml(data.publicId)}</strong> (${escapeHtml(data.categoryLabel)}) ficou registada na Vi.</p>
 <p><a href="${escapeHtml(url)}">Acompanhar a participação ou juntar informação</a></p>
-<p>A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe.<br>
+<p>A ligação é privada: quem a tiver consegue ver a sua participação. Não a partilhe. Funciona durante 12 meses.<br>
 Se não fez esta participação, ignore este email.</p>
 <p style="font-size:13px;color:#666">A Vi não é uma aplicação da Câmara Municipal nem das Juntas de Freguesia.</p>
 </body></html>`;

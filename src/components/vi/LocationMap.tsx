@@ -101,7 +101,8 @@ export default function LocationMap({
       });
       markerRef.current = marker;
     }
-    map.setView(position, Math.max(map.getZoom(), 16));
+    // Sem animação: o passo pode fechar a meio e o mapa já não existir
+    map.setView(position, Math.max(map.getZoom(), 16), { animate: false });
   }, [value, interactive]);
 
   const markCenter = () => {

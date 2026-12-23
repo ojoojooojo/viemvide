@@ -49,7 +49,12 @@ function OcorrenciaPage() {
   const [actionError, setActionError] = useState<string>();
   const [done, setDone] = useState<{ sent: boolean; mediaFailed: number } | null>(null);
 
-  const { data, isPending, refetch } = useQuery({
+  const {
+    data,
+    error: loadError,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["follow-up", token],
     queryFn: () => fetchOccurrence({ data: { token } }),
     retry: false,
@@ -94,8 +99,11 @@ function OcorrenciaPage() {
   if (!data) {
     return (
       <PageShell title="Acompanhamento" back={{ to: "/", label: "Início" }}>
-        <StatusMessage tone="erro" title="Ligação não encontrada">
-          Não conseguimos abrir esta página. Verifique se copiou a ligação completa que recebeu.
+        <StatusMessage tone="erro" title="Não foi possível abrir a participação">
+          {userMessage(
+            loadError,
+            "Não conseguimos abrir esta página. Verifique se copiou a ligação completa que recebeu.",
+          )}
         </StatusMessage>
         <ActionButton asChild variant="secondary" className="mt-6">
           <Link to="/">Voltar ao início</Link>

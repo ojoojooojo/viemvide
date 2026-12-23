@@ -91,9 +91,9 @@ export default function OccurrencesMap({ items }: { items: PublicOccurrence[] })
     }
 
     if (points.length > 1) {
-      map.fitBounds(L.latLngBounds(points).pad(0.2));
+      map.fitBounds(L.latLngBounds(points).pad(0.2), { animate: false });
     } else if (points.length === 1) {
-      map.setView(points[0]!, 16);
+      map.setView(points[0]!, 16, { animate: false });
     }
   }, [items]);
 

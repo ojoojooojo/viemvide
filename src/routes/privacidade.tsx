@@ -60,7 +60,7 @@ function PrivacidadePage() {
         </ul>
         <p>
           Retiramos das fotografias os dados ocultos do telemóvel, como o local. Os vídeos são
-          guardados como os enviar.
+          guardados como os enviar e podem incluir esses dados.
         </p>
       </Section>
 
@@ -103,8 +103,9 @@ function PrivacidadePage() {
 
       <Section title="Durante quanto tempo">
         <p>
-          Apagamos da Vi o nome, o email, as fotografias e os vídeos 12 meses após a participação.
-          Os restantes dados ficam em arquivo, sem identificação.
+          Apagamos da Vi o nome, o email, as fotografias e os vídeos 12 meses após a participação. A
+          ligação para acompanhar deixa de funcionar na mesma altura. Os restantes dados ficam em
+          arquivo, sem identificação.
         </p>
       </Section>
 
@@ -126,7 +127,7 @@ function PrivacidadePage() {
           .
         </p>
       </Section>
-      <p className="mt-8 text-sm text-muted-foreground">Actualizada em 22 de dezembro de 2026.</p>
+      <p className="mt-8 text-sm text-muted-foreground">Actualizada em 23 de Dezembro de 2026.</p>
     </PageShell>
   );
 }

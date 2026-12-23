@@ -35,7 +35,7 @@ A Lovable define as três primeiras. Noutro alojamento têm de ser configuradas 
 - **Ocultar uma ocorrência do mapa:** abrir a ligação «Ver ou ocultar do mapa» do email de aviso.
 - **Mudar o email de uma entidade:** tabela `authorities`, coluna `email`.
 - **Dados pessoais:** nome, email, ficheiros e cópias dos emails são apagados 12 meses depois,
-  nas visitas ao mapa e nos envios (`src/lib/retention.server.ts`).
+  a seguir às visitas ao mapa e aos envios (`src/lib/retention.server.ts`).
 - **Envios falhados:** voltam a ser tentados depois do próximo envio bem-sucedido, durante 30 dias.
 - **Limites das freguesias:** os reais estão na tabela `parishes`. A migração inicial só tem
   retângulos provisórios; ao recriar a base de dados, é preciso importar os limites (CAOP).

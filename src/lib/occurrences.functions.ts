@@ -59,8 +59,7 @@ export const submitOccurrence = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<SubmitOccurrenceResult> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { resolveParishFromCoords } = await import("@/lib/parish.server");
-    const { attachDraftMedia, cleanDeletedOccurrences, cleanOldDrafts } =
-      await import("@/lib/media.server");
+    const { attachDraftMedia } = await import("@/lib/media.server");
     const { verifyTurnstile } = await import("@/lib/turnstile.server");
     const { deliverOccurrence, retryPendingDeliveries } =
       await import("@/lib/occurrence-delivery.server");
@@ -146,10 +145,6 @@ export const submitOccurrence = createServerFn({ method: "POST" })
       });
       if (!notice.sent) console.error("Aviso de gestão:", notice.reason);
       if (delivery.emailSent) await retryPendingDeliveries(id);
-      await cleanOldDrafts();
-      await cleanDeletedOccurrences();
-      const { removeExpiredPersonalData } = await import("@/lib/retention.server");
-      await removeExpiredPersonalData();
     } catch (error) {
       console.error(error);
     }

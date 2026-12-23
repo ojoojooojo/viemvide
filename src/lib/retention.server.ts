@@ -1,19 +1,16 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { retentionLimit } from "@/lib/expiry";
 import { MEDIA_BUCKET } from "@/lib/media";
 
-/** Prazo indicado na política de privacidade (/privacidade). */
-const RETENTION_MONTHS = 12;
 const BATCH = 5;
 
 /**
  * Apaga nome, email, ficheiros e cópias dos emails das ocorrências com mais de
- * 12 meses. O resto fica em arquivo, sem identificação. É chamada nas visitas ao
- * mapa e nos envios; trata poucas de cada vez para não atrasar ninguém.
+ * 12 meses. O resto fica em arquivo, sem identificação. É chamada depois
+ * das visitas ao mapa e dos envios, poucas de cada vez.
  */
 export async function removeExpiredPersonalData() {
-  const limit = new Date();
-  limit.setMonth(limit.getMonth() - RETENTION_MONTHS);
-  const before = limit.toISOString();
+  const before = retentionLimit().toISOString();
 
   const [people, files, copies] = await Promise.all([
     supabaseAdmin

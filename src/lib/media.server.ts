@@ -78,19 +78,28 @@ export async function cleanOldDrafts() {
 /** Apaga os ficheiros de ocorrências que já não existem na base de dados. */
 export async function cleanDeletedOccurrences() {
   const bucket = supabaseAdmin.storage.from(MEDIA_BUCKET);
-  const { data: folders } = await bucket.list("ocorrencias", { limit: 100 });
-  const ids = (folders ?? []).map((folder) => folder.name);
-  if (ids.length === 0) return;
-  const { data: existing, error } = await supabaseAdmin
-    .from("occurrences")
-    .select("id")
-    .in("id", ids);
-  // Sem uma resposta segura da base de dados, não se apaga nada
-  if (error || !existing) return;
-  const known = new Set(existing.map((row) => row.id));
-  for (const id of ids.filter((value) => !known.has(value)).slice(0, 5)) {
-    const { data: objects } = await bucket.list(`ocorrencias/${id}`);
-    const paths = (objects ?? []).map((object) => `ocorrencias/${id}/${object.name}`);
-    if (paths.length > 0) await bucket.remove(paths);
+  const pageSize = 100;
+  for (let page = 0; page < 20; page += 1) {
+    const { data: folders } = await bucket.list("ocorrencias", {
+      limit: pageSize,
+      offset: page * pageSize,
+    });
+    const ids = (folders ?? []).map((folder) => folder.name);
+    if (ids.length === 0) return;
+    const { data: existing, error } = await supabaseAdmin
+      .from("occurrences")
+      .select("id")
+      .in("id", ids);
+    // Sem uma resposta segura da base de dados, não se apaga nada
+    if (error || !existing) return;
+    const known = new Set(existing.map((row) => row.id));
+    const orphans = ids.filter((id) => !known.has(id)).slice(0, 5);
+    for (const id of orphans) {
+      const { data: objects } = await bucket.list(`ocorrencias/${id}`);
+      const paths = (objects ?? []).map((object) => `ocorrencias/${id}/${object.name}`);
+      if (paths.length > 0) await bucket.remove(paths);
+    }
+    // Apagar altera a paginação: o resto fica para a próxima vez
+    if (orphans.length > 0 || ids.length < pageSize) return;
   }
 }

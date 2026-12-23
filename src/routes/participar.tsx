@@ -15,7 +15,10 @@ import { StatusMessage } from "@/components/vi/StatusMessage";
 import { MediaPicker } from "@/components/vi/MediaPicker";
 import { useMediaUpload } from "@/hooks/use-media-upload";
 import { categoryName, type CategoryId } from "@/lib/categories";
+import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
 import { userMessage } from "@/lib/errors";
+import { clearDraft, loadDraft, saveDraft } from "@/lib/form-draft";
+import { runHousekeeping } from "@/lib/housekeeping.functions";
 import { resolveParish, type ParishResult } from "@/lib/parishes.functions";
 import { submitOccurrence, type SubmitOccurrenceResult } from "@/lib/occurrences.functions";
 import { Turnstile } from "@/components/vi/Turnstile";
@@ -71,7 +74,8 @@ function ParticiparPage() {
   const router = useRouter();
   const navigate = Route.useNavigate();
   const { passo = 1 } = Route.useSearch();
-  const [draftId] = useState(() => crypto.randomUUID());
+  const [draftId, setDraftId] = useState<string>(() => crypto.randomUUID());
+  const [draftState, setDraftState] = useState<"a-ler" | "novo" | "reposto">("a-ler");
 
   // Passo no endereço, para o botão de retroceder do telemóvel funcionar. Nunca
   // passa do último passo a que se chegou (ex.: depois de actualizar a página).
@@ -86,6 +90,7 @@ function ParticiparPage() {
     "a-obter",
   );
   const chosenByHand = useRef(false);
+  const moves = useRef(0);
   const [parish, setParish] = useState<ParishResult | null>(null);
   const [parishLoading, setParishLoading] = useState(false);
   const [parishError, setParishError] = useState<string>();
@@ -108,6 +113,58 @@ function ParticiparPage() {
 
   const checkParish = useServerFn(resolveParish);
   const sendOccurrence = useServerFn(submitOccurrence);
+  const housekeeping = useServerFn(runHousekeeping);
+
+  // Repor o rascunho deste separador. Tem de correr antes do pedido de GPS.
+  useEffect(() => {
+    const draft = loadDraft();
+    if (!draft) {
+      setDraftState("novo");
+      return;
+    }
+    chosenByHand.current = true;
+    setDraftId(draft.draftId);
+    setCoords(draft.coords);
+    setParish(draft.parish ? { status: "abrangida", parish: draft.parish } : null);
+    if (draft.category) setCategory(draft.category);
+    setDescription(draft.description);
+    setWantsFollowUp(draft.wantsFollowUp);
+    media.restore(draft.files);
+    // O nome e o email não são guardados: quem os deu volta a esse passo
+    setReached(draft.wantsFollowUp ? Math.min(draft.reached, 4) : draft.reached);
+    setDraftState("reposto");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (draftState === "a-ler" || !coords || result) return;
+    saveDraft({
+      draftId,
+      reached,
+      coords,
+      parish: parish?.status === "abrangida" ? parish.parish : null,
+      category: category ?? null,
+      description,
+      wantsFollowUp,
+      files,
+    });
+  }, [
+    draftState,
+    result,
+    draftId,
+    reached,
+    coords,
+    parish,
+    category,
+    description,
+    wantsFollowUp,
+    files,
+  ]);
+
+  const startOver = () => {
+    clearDraft();
+    window.location.assign("/participar");
+  };
 
   const handleSubmit = async () => {
     if (!coords || !category) return;
@@ -129,6 +186,8 @@ function ParticiparPage() {
         },
       });
       setResult(response);
+      clearDraft();
+      housekeeping({ data: { files: true } }).catch(() => undefined);
       window.scrollTo(0, 0);
     } catch (error) {
       setSubmitError(userMessage(error, "Não foi possível enviar a ocorrência. Tente novamente."));
@@ -169,6 +228,7 @@ function ParticiparPage() {
   }, [step]);
 
   const chooseLocation = (value: LatLng) => {
+    moves.current += 1;
     chosenByHand.current = true;
     setCoords(value);
     setParish(null);
@@ -176,14 +236,32 @@ function ParticiparPage() {
     setErrors({});
   };
 
+  const advance = () => {
+    setReached((current) => Math.max(current, step + 1));
+    void navigate({ search: { passo: step + 2 }, resetScroll: false });
+  };
+
+  /** Confirma o ponto e, se for abrangido, segue logo para o passo seguinte. */
   const confirmLocation = async () => {
-    if (!coords) return;
+    if (!coords) {
+      setErrors({ location: "Indique primeiro o local no mapa." });
+      return;
+    }
+    if (parish?.status === "abrangida") {
+      advance();
+      return;
+    }
     chosenByHand.current = true;
     setParishLoading(true);
     setParishError(undefined);
     setErrors({});
     try {
-      setParish(await checkParish({ data: coords }));
+      const movesBefore = moves.current;
+      const found = await checkParish({ data: coords });
+      // O marcador mudou entretanto: esta resposta já não vale
+      if (moves.current !== movesBefore) return;
+      setParish(found);
+      if (found.status === "abrangida") advance();
     } catch {
       setParishError("Não foi possível verificar a localização. Tente novamente.");
     } finally {
@@ -194,13 +272,6 @@ function ParticiparPage() {
   const isLast = step === STEPS.length - 1;
 
   const findErrors = (): Partial<Record<ErrorField, string>> => {
-    if (step === 0 && parish?.status !== "abrangida") {
-      return {
-        location: coords
-          ? "Confirme primeiro o local, com o botão “Sim, é aqui”."
-          : "Indique primeiro o local no mapa.",
-      };
-    }
     if (step === 1 && !category) return { category: "Escolha uma categoria." };
     if (step === 2 && description.trim().length < 10) {
       return { description: "Escreva pelo menos uma frase a descrever o problema." };
@@ -220,8 +291,7 @@ function ParticiparPage() {
     const found = findErrors();
     setErrors(found);
     if (Object.keys(found).length > 0) return;
-    setReached((current) => Math.max(current, step + 1));
-    void navigate({ search: { passo: step + 2 }, resetScroll: false });
+    advance();
   };
 
   if (result) {
@@ -295,8 +365,20 @@ function ParticiparPage() {
         {step === 0 ? (
           <StepCard
             title="O problema está aqui?"
-            help="Confirme o ponto no mapa. A Vi identifica a freguesia por si."
+            help="Ponha o marcador no local do problema. A Vi identifica a freguesia por si."
           >
+            <EmergencyNotice />
+
+            {draftState === "reposto" ? (
+              <StatusMessage tone="info" title="Guardámos o que já tinha preenchido">
+                Pode continuar ou{" "}
+                <button type="button" onClick={startOver} className="font-semibold underline">
+                  começar de novo
+                </button>
+                .
+              </StatusMessage>
+            ) : null}
+
             {geoState === "a-obter" && !coords ? (
               <StatusMessage tone="info" title="A obter a sua localização…">
                 Se o telemóvel pedir autorização, aceite para colocarmos o marcador no sítio certo.
@@ -333,7 +415,7 @@ function ParticiparPage() {
 
             {parish?.status === "abrangida" ? (
               <StatusMessage tone="sucesso" title={`Freguesia: ${parish.parish}`}>
-                A localização está confirmada. Pode continuar.
+                A localização está confirmada.
               </StatusMessage>
             ) : null}
 
@@ -351,25 +433,6 @@ function ParticiparPage() {
               </StatusMessage>
             ) : null}
 
-            {!parish ? (
-              <ActionButton
-                variant="primary"
-                onClick={() => void confirmLocation()}
-                disabled={!coords || parishLoading}
-              >
-                {parishLoading ? (
-                  <>
-                    <Loader2 aria-hidden="true" className="animate-spin" /> A verificar…
-                  </>
-                ) : (
-                  "Sim, é aqui"
-                )}
-              </ActionButton>
-            ) : (
-              <ActionButton variant="secondary" onClick={() => setParish(null)}>
-                Ajustar localização
-              </ActionButton>
-            )}
             <FieldError message={errors.location} />
           </StepCard>
         ) : null}
@@ -421,10 +484,14 @@ function ParticiparPage() {
           >
             <MediaPicker media={media} />
 
+            <p className="text-sm font-medium text-foreground">
+              Mostre só o problema: evite pessoas, matrículas e o interior de casas.
+            </p>
+
             <StatusMessage tone="info" title="As fotografias não são públicas">
               Os ficheiros ficam guardados de forma privada e são enviados apenas à entidade
-              destinatária. As fotografias seguem sem os dados ocultos do telemóvel, como o local e
-              o modelo. Os vídeos (até 50 MB) seguem como estão.
+              destinatária. Retiramos das fotografias os dados ocultos do telemóvel. Os vídeos (até
+              50 MB) seguem como estão e podem incluir o local e o modelo do aparelho.
             </StatusMessage>
           </StepCard>
         ) : null}
@@ -481,8 +548,7 @@ function ParticiparPage() {
               </>
             ) : (
               <p className="rounded-xl border border-border bg-secondary p-4 text-sm font-medium">
-                Se não fornecer dados para acompanhamento, a sua participação é completamente
-                anónima.
+                Se não pedir para acompanhar, não pedimos nem guardamos a sua identificação.
               </p>
             )}
           </StepCard>
@@ -550,6 +616,20 @@ function ParticiparPage() {
               </>
             ) : (
               "Enviar ocorrência"
+            )}
+          </ActionButton>
+        ) : step === 0 ? (
+          <ActionButton
+            variant="accent"
+            onClick={() => void confirmLocation()}
+            disabled={parishLoading}
+          >
+            {parishLoading ? (
+              <>
+                <Loader2 aria-hidden="true" className="animate-spin" /> A verificar o local…
+              </>
+            ) : (
+              "Sim, é aqui"
             )}
           </ActionButton>
         ) : (

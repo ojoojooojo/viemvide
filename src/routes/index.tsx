@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin, Megaphone } from "lucide-react";
 
 import { ActionButton } from "@/components/vi/ActionButton";
+import { EmergencyNotice } from "@/components/vi/EmergencyNotice";
 import { ViMark } from "@/components/vi/ViLogo";
 import { canonical } from "@/lib/site";
 
@@ -19,7 +20,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Comunique problemas no espaço público de Castelo de Vide, em segundos. Simples, anónimo e independente.",
+          "Comunique problemas no espaço público de Castelo de Vide, em segundos. Simples, sem registo e independente.",
       },
       { name: "twitter:title", content: "Vi — Viu um problema? Vi." },
       {
@@ -61,6 +62,7 @@ function Index() {
               </Link>
             </ActionButton>
           </div>
+          <EmergencyNotice className="mt-6" />
         </div>
 
         {/* 2. O que é a Vi? */}
@@ -121,8 +123,7 @@ function Index() {
             <li className="flex gap-3">
               <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
               <span>
-                Se não fornecer dados para acompanhamento, a sua participação é completamente
-                anónima.
+                Se não pedir para acompanhar, não pedimos nem guardamos a sua identificação.
               </span>
             </li>
             <li className="flex gap-3">
