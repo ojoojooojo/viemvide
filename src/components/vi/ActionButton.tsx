@@ -13,6 +13,8 @@ const actionButtonVariants = cva(
         accent: "bg-accent text-accent-foreground hover:bg-accent/90",
         secondary: "border-2 border-primary bg-transparent text-primary hover:bg-primary/10",
         danger: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        dangerOutline:
+          "border-2 border-destructive bg-transparent text-destructive hover:bg-destructive/10",
         quiet: "text-foreground hover:bg-secondary",
       },
       size: {

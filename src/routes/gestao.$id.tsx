@@ -183,21 +183,23 @@ function ParticipationPage() {
           {notice ? <StatusMessage tone={notice.tone} title={notice.title} /> : null}
 
           <div className="space-y-3">
-            {data.sent ? null : (
-              <ActionButton
-                disabled={busy}
-                onClick={() =>
-                  void act(async () => {
-                    const { sent } = await resend({ data: { id } });
-                    return sent
-                      ? { tone: "sucesso", title: "Enviada à entidade." }
-                      : { tone: "erro", title: "O envio voltou a falhar. O motivo está em cima." };
-                  })
-                }
-              >
-                Repetir o envio
-              </ActionButton>
-            )}
+            <ActionButton
+              variant={data.sent ? "secondary" : "primary"}
+              disabled={busy || data.sent}
+              onClick={() =>
+                void act(async () => {
+                  const { sent } = await resend({ data: { id } });
+                  return sent
+                    ? { tone: "sucesso", title: "Enviada à entidade." }
+                    : { tone: "erro", title: "O envio voltou a falhar. O motivo está em cima." };
+                })
+              }
+            >
+              Repetir o envio
+            </ActionButton>
+            {data.sent ? (
+              <Reason>Já foi enviada. Só é preciso repetir se um envio falhar.</Reason>
+            ) : null}
             <ActionButton
               variant="secondary"
               disabled={busy}
@@ -213,30 +215,28 @@ function ParticipationPage() {
             >
               {data.visible ? "Ocultar do mapa" : "Voltar a mostrar no mapa"}
             </ActionButton>
-            {hasPerson ? (
-              <ActionButton
-                variant="quiet"
-                disabled={busy}
-                onClick={() =>
-                  setConfirmation({
-                    title: "Apagar os dados pessoais?",
-                    description:
-                      "Apaga o nome, o email e as cópias dos emails enviados. A participação fica anónima. A descrição e as fotografias mantêm-se, e a entidade continua com o email que já recebeu. Não é possível recuperar.",
-                    action: "Apagar dados pessoais",
-                    danger: true,
-                    run: async () => {
-                      await erase({ data: { id } });
-                      await refresh();
-                    },
-                  })
-                }
-              >
-                Apagar dados pessoais
-              </ActionButton>
-            ) : null}
             <ActionButton
-              variant="quiet"
-              className="text-destructive"
+              variant="dangerOutline"
+              disabled={busy || !hasPerson}
+              onClick={() =>
+                setConfirmation({
+                  title: "Apagar os dados pessoais?",
+                  description:
+                    "Apaga o nome, o email e as cópias dos emails enviados. A participação fica anónima. A descrição e as fotografias mantêm-se, e a entidade continua com o email que já recebeu. Não é possível recuperar.",
+                  action: "Apagar dados pessoais",
+                  danger: true,
+                  run: async () => {
+                    await erase({ data: { id } });
+                    await refresh();
+                  },
+                })
+              }
+            >
+              Apagar dados pessoais
+            </ActionButton>
+            {hasPerson ? null : <Reason>É anónima: não há nome nem email para apagar.</Reason>}
+            <ActionButton
+              variant="dangerOutline"
               disabled={busy}
               onClick={() =>
                 setConfirmation({
@@ -262,4 +262,9 @@ function ParticipationPage() {
       <ConfirmDialog confirmation={confirmation} onClose={() => setConfirmation(null)} />
     </>
   );
+}
+
+/** Explica porque é que o botão de cima não está disponível. */
+function Reason({ children }: { children: React.ReactNode }) {
+  return <p className="pb-2 text-sm text-muted-foreground">{children}</p>;
 }
