@@ -77,6 +77,10 @@ export type ParticipationRow = {
 };
 
 /** Enviada só quando todas as entidades a receberam. */
+/** Entidade para onde a pessoa foi encaminhada, se a êvi não enviou nada. */
+const handedOver = (category: string, links: unknown[]) =>
+  links.length > 0 ? null : (externalFor(category)?.name ?? null);
+
 const isSent = (links: { sent_at: string | null; status: string }[]) => {
   const main = links.filter((link) => !isCopyStatus(link.status));
   return main.length > 0 && main.every((link) => link.sent_at);
@@ -105,7 +109,7 @@ export const listParticipations = createServerFn({ method: "POST" })
         parish: row.parish,
         visible: row.public_visible,
         sent: isSent(row.occurrence_authorities ?? []),
-        external: externalFor(row.category)?.name ?? null,
+        external: handedOver(row.category, row.occurrence_authorities ?? []),
       })),
     };
   });
@@ -157,7 +161,7 @@ export const getParticipation = createServerFn({ method: "POST" })
       parish: row.parish,
       visible: row.public_visible,
       sent: isSent(links.data),
-      external: externalFor(row.category)?.name ?? null,
+      external: handedOver(row.category, links.data),
       latitude: row.latitude,
       longitude: row.longitude,
       participantName: row.participant_name,

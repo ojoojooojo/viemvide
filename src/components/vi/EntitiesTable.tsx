@@ -31,7 +31,7 @@ export function EntitiesTable() {
   const direct = (data ?? []).filter((entity) => !entity.copyOnly);
   const copies = (data ?? []).filter((entity) => entity.copyOnly);
   const externals = (Object.keys(EXTERNAL) as ExternalId[]).map((id) => ({
-    name: EXTERNAL[id].name,
+    name: id === "estacionamento" ? "GNR (estacionamento)" : EXTERNAL[id].name,
     text: topics(CATEGORY_IDS.filter((category) => findCategory(category)?.external === id)),
   }));
 
@@ -62,7 +62,7 @@ export function EntitiesTable() {
           />
         </Group>
       ) : null}
-      <Group title="Não recebem por email: mostramos-lhe como contactar">
+      <Group title="Contacto directo: a êvi indica-lhe como e pode registar no mapa">
         {externals.map((entity) => (
           <Row key={entity.name} {...entity} />
         ))}

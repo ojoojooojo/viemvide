@@ -60,7 +60,7 @@ export function RoutingTable({
                   </th>
                   {externalFor(category) ? (
                     <td colSpan={parishes.length} className="py-3 pr-4 text-muted-foreground">
-                      {externalFor(category)?.name}, sem email: a pessoa é encaminhada
+                      {externalFor(category)?.name}: a pessoa é encaminhada
                     </td>
                   ) : (
                     parishes.map((parish) => {

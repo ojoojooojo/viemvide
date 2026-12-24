@@ -77,6 +77,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
     `Data e hora: ${dataHora}`,
     `Categoria: ${data.categoryLabel}`,
     `Freguesia: ${data.parish}`,
+    "Concelho: Castelo de Vide (distrito de Portalegre)",
     `Localização: ${data.latitude.toFixed(6)}, ${data.longitude.toFixed(6)}`,
     `Mapa: ${mapsUrl}`,
     "",
@@ -100,6 +101,7 @@ export function buildOccurrenceMessage(data: OccurrenceEmailData) {
 <p><strong>Data e hora:</strong> ${escapeHtml(dataHora)}<br>
 <strong>Categoria:</strong> ${escapeHtml(data.categoryLabel)}<br>
 <strong>Freguesia:</strong> ${escapeHtml(data.parish)}<br>
+<strong>Concelho:</strong> Castelo de Vide (distrito de Portalegre)<br>
 <strong>Localização:</strong> ${data.latitude.toFixed(6)}, ${data.longitude.toFixed(6)} — <a href="${mapsUrl}">ver no mapa</a></p>
 <p><strong>Descrição do participante:</strong><br>${escapeHtml(data.description).replace(/\n/g, "<br>")}</p>
 ${
@@ -356,7 +358,7 @@ export async function sendManagerNotice(data: {
   const to = process.env["VI_ADMIN_EMAIL"] ?? CONTACT_EMAIL;
   const url = `${SITE_URL}/gerir/${data.manageCode}`;
   const state = data.external
-    ? `Registada no mapa. A êvi não enviou nada: ${data.external} não recebe por email e a pessoa foi encaminhada para os contactos dessa entidade.`
+    ? `Registada no mapa. A êvi não enviou nada: a pessoa foi encaminhada para os contactos da entidade (${data.external}).`
     : data.delivered
       ? "Enviada à entidade destinatária."
       : "ATENÇÃO: ainda não foi enviada à entidade. A êvi volta a tentar.";

@@ -96,8 +96,8 @@ function Index() {
               <>Indica onde está o problema.</>,
               <>Escolhe a categoria e descreve o que se passa.</>,
               <>
-                A êvi envia-a à entidade responsável ou, se esta não receber por email, diz-lhe como
-                a contactar.
+                A êvi envia-a à entidade responsável ou, se o contacto tiver de ser directo, diz-lhe
+                como o fazer.
               </>,
               <>Se quiser, acompanha a situação através de uma ligação privada.</>,
             ].map((step, index) => (
@@ -123,8 +123,8 @@ function Index() {
             Quem trata de quê?
           </h2>
           <p className="mt-4 text-base leading-relaxed text-foreground">
-            Cada problema segue para a entidade responsável. Quando uma entidade não recebe por
-            email, a participação pode ficar na mesma no mapa e indicamos-lhe como a contactar.
+            Cada problema segue para a entidade responsável. Quando o contacto tem de ser directo,
+            explicamos porquê e como, e a participação pode ficar na mesma no mapa.
           </p>
           <EntitiesTable />
         </section>

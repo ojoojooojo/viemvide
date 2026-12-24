@@ -162,8 +162,8 @@ function ParticipationPage() {
             </h2>
             {data.external ? (
               <p className="mt-2 text-sm">
-                A êvi não enviou nada. {data.external} não recebe por email e a pessoa foi
-                encaminhada para os contactos dessa entidade.
+                A êvi não enviou nada. A pessoa foi encaminhada para os contactos da entidade (
+                {data.external}).
               </p>
             ) : data.deliveries.length === 0 ? (
               <p className="mt-2 text-sm">Ainda não foi enviada a nenhuma entidade.</p>

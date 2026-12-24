@@ -13,10 +13,12 @@ type Node = {
   /** O assunto em poucas palavras, para listar competências. */
   topic?: string;
   children?: readonly Node[];
-  /** Entidade que não recebe por email: a pessoa é encaminhada. */
+  /** A êvi não envia: a pessoa é encaminhada para a entidade. */
   external?: ExternalId;
   /** Aviso de segurança, mostrado ao escolher. */
   warning?: string;
+  /** Segue para o SEPNA, uma linha nacional: precisa do sítio bem explicado. */
+  sepna?: boolean;
 };
 
 const ELECTRIC_WARNING =
@@ -43,6 +45,7 @@ const TREE = [
         id: "despejo",
         topic: "lixo despejado em terrenos",
         label: "Lixo ou entulho despejado num terreno",
+        sepna: true,
       },
     ],
   },
@@ -114,7 +117,12 @@ const TREE = [
     children: [
       { id: "sinal", topic: "sinais de trânsito", label: "Sinal em falta, tapado ou estragado" },
       { id: "marcas", topic: "marcas no chão", label: "Passadeira ou marcas no chão apagadas" },
-      { id: "estacionamento", topic: "estacionamento abusivo", label: "Estacionamento abusivo" },
+      {
+        id: "estacionamento",
+        topic: "estacionamento abusivo",
+        label: "Estacionamento abusivo",
+        external: "estacionamento",
+      },
       { id: "abandonado", topic: "veículos abandonados", label: "Veículo abandonado" },
       {
         id: "nacional",
@@ -128,8 +136,18 @@ const TREE = [
     id: "agua-saneamento",
     label: "Água e saneamento",
     children: [
-      { id: "rotura", topic: "roturas de água", label: "Rotura ou fuga de água na rua" },
-      { id: "esgoto", topic: "esgotos", label: "Esgoto entupido ou a transbordar" },
+      {
+        id: "rotura",
+        topic: "roturas de água",
+        label: "Rotura ou fuga de água na rua",
+        external: "aaa",
+      },
+      {
+        id: "esgoto",
+        topic: "esgotos",
+        label: "Esgoto entupido ou a transbordar",
+        external: "aaa",
+      },
       {
         id: "sarjeta",
         topic: "sarjetas e água da chuva",
@@ -159,11 +177,13 @@ const TREE = [
         id: "mato",
         topic: "terrenos com mato e risco de incêndio",
         label: "Terreno com mato e risco de incêndio",
+        sepna: true,
       },
       {
         id: "poluicao",
         topic: "crimes contra a natureza",
         label: "Poluição ou outro crime contra a natureza",
+        sepna: true,
       },
       {
         id: "ribeira",
@@ -177,8 +197,13 @@ const TREE = [
     label: "Animais",
     children: [
       { id: "errante", topic: "animais abandonados", label: "Animal perdido ou abandonado" },
-      { id: "maltratado", topic: "animais maltratados", label: "Animal maltratado" },
-      { id: "selvagem", topic: "animais selvagens feridos", label: "Animal selvagem ferido" },
+      { id: "maltratado", topic: "animais maltratados", label: "Animal maltratado", sepna: true },
+      {
+        id: "selvagem",
+        topic: "animais selvagens feridos",
+        label: "Animal selvagem ferido",
+        sepna: true,
+      },
       { id: "morto", topic: "animais mortos na via pública", label: "Animal morto na via pública" },
     ],
   },
@@ -203,6 +228,7 @@ const TREE = [
         id: "classificado",
         topic: "património classificado",
         label: "Monumento ou edifício classificado",
+        external: "ccdr",
       },
       { id: "ruina", topic: "edifícios em ruína", label: "Edifício em ruína ou em perigo de cair" },
     ],
@@ -218,6 +244,7 @@ export type CategoryNode = {
   children: CategoryNode[];
   external: ExternalId | undefined;
   warning: string | undefined;
+  sepna: boolean;
 };
 
 const byId = new Map<string, CategoryNode>();
@@ -231,6 +258,7 @@ function build(node: Node, parent: string): CategoryNode {
     children: (node.children ?? []).map((child) => build(child, id)),
     external: node.external,
     warning: node.warning,
+    sepna: node.sepna ?? false,
   };
   byId.set(id, built);
   return built;

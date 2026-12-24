@@ -278,6 +278,7 @@ function ParticiparPage() {
   };
 
   const warning = findCategory(category)?.warning;
+  const sepna = findCategory(category)?.sepna ?? false;
   const isLast = step === STEPS.length - 1;
 
   const findErrors = (): Partial<Record<ErrorField, string>> => {
@@ -311,10 +312,10 @@ function ParticiparPage() {
     return (
       <PageShell title="Participação registada" back={{ to: "/", label: "Início" }}>
         <h1 className="sr-only">Registada no mapa. Falta comunicar à entidade</h1>
-        <StepCard title={`Registada no mapa. Falta comunicar à ${external.name}`}>
+        <StepCard title={`Registada no mapa. Falta comunicar ${external.to} ${external.name}`}>
           <p className="text-sm text-muted-foreground">Identificador da participação</p>
           <p className="font-display text-4xl font-extrabold tracking-tight">{result.publicId}</p>
-          <StatusMessage tone="aviso" title="A êvi não enviou nada a esta entidade">
+          <StatusMessage tone="aviso" title="A êvi não enviou nada">
             {external.explanation} Use os contactos em baixo para que o problema seja tratado.
           </StatusMessage>
           <CopyDetails text={details} />
@@ -371,6 +372,8 @@ function ParticiparPage() {
                 : `Não foi possível juntar ${result.mediaFailed} ficheiros.`}
             </StatusMessage>
           ) : null}
+
+          {sepna ? <SepnaNotice /> : null}
 
           {wantsFollowUp ? (
             <FollowUpLink
@@ -490,10 +493,13 @@ function ParticiparPage() {
               }}
             />
             {warning ? <StatusMessage tone="erro" title={warning} /> : null}
+            {sepna ? <SepnaNotice /> : null}
             {external ? (
               <div className="space-y-4 rounded-xl border-2 border-primary p-4">
-                <h3 className="text-xl font-extrabold">Isto é com a {external.name}</h3>
-                <p>{external.explanation} Por isso, a êvi não a pode enviar por si.</p>
+                <h3 className="text-xl font-extrabold">
+                  Isto é com {external.the} {external.name}
+                </h3>
+                <p>{external.explanation} Por isso, a êvi não envia a participação por si.</p>
                 <p>
                   <strong>Pode registá-la na mesma no mapa da êvi.</strong> Continue: no fim
                   mostramos-lhe os contactos e pode copiar o que escreveu.
@@ -522,8 +528,19 @@ function ParticiparPage() {
                 setErrors({});
               }}
               maxLength={2000}
-              placeholder="O passeio está obstruído por vegetação, impedindo a passagem de peões. Solicito a limpeza e corte da vegetação."
+              placeholder={
+                sepna
+                  ? "Há entulho despejado junto ao caminho da Quinta do Prado, a 200 metros da capela, do lado esquerdo de quem vem da vila."
+                  : "O passeio está obstruído por vegetação, impedindo a passagem de peões. Solicito a limpeza e corte da vegetação."
+              }
             />
+            {sepna ? (
+              <StatusMessage tone="info" title="Explique bem onde é">
+                O SEPNA recebe participações de todo o País. Diga o nome do sítio ou da quinta, o
+                caminho e um ponto de referência. A êvi junta o concelho, a freguesia e as
+                coordenadas.
+              </StatusMessage>
+            ) : null}
             <StatusMessage tone="aviso" title="Esta descrição fica pública no mapa">
               Não escreva nomes, contactos, matrículas nem outros dados pessoais, seus ou de outras
               pessoas.
@@ -715,6 +732,23 @@ function ParticiparPage() {
         )}
       </div>
     </PageShell>
+  );
+}
+
+/** Para o que está a acontecer agora, um email não chega. */
+function SepnaNotice() {
+  return (
+    <StatusMessage tone="info" title="Está a acontecer agora? Ligue">
+      GNR de Nisa, que cobre o concelho:{" "}
+      <a href="tel:+351245410116" className="font-semibold underline">
+        245 410 116
+      </a>
+      . Linha SOS Ambiente e Território, 24 horas:{" "}
+      <a href="tel:+351808200520" className="font-semibold underline">
+        808 200 520
+      </a>
+      .
+    </StatusMessage>
   );
 }
 

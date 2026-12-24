@@ -4,7 +4,7 @@ import { Check, Copy, ExternalLink, Phone } from "lucide-react";
 import { ActionButton } from "@/components/vi/ActionButton";
 import type { External } from "@/lib/external";
 
-/** Formas de contactar uma entidade que não recebe participações por email. */
+/** Formas de contactar directamente uma entidade. */
 export function ExternalContacts({
   external,
   variant = "secondary",
@@ -14,17 +14,17 @@ export function ExternalContacts({
 }) {
   return (
     <div className="space-y-3">
-      {external.site ? (
-        <ActionButton asChild variant={variant}>
-          <a href={external.site.url}>
+      {external.links.map((link) => (
+        <ActionButton key={link.url} asChild variant={variant}>
+          <a href={link.url}>
             <ExternalLink aria-hidden="true" />
-            {external.site.label}
+            {link.label}
           </a>
         </ActionButton>
-      ) : null}
+      ))}
       {external.phone ? (
         <div>
-          <ActionButton asChild variant={external.site ? "secondary" : variant}>
+          <ActionButton asChild variant={external.links.length > 0 ? "secondary" : variant}>
             <a href={`tel:+351${external.phone.number.replace(/\s/g, "")}`}>
               <Phone aria-hidden="true" />
               Ligar {external.phone.number}
