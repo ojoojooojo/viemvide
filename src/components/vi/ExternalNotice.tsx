@@ -42,8 +42,16 @@ export function ExternalContacts({
   );
 }
 
-/** Copia a descrição e o local, para colar no site da entidade. */
-export function CopyDetails({ text }: { text: string }) {
+/** Copia um texto: a descrição e o local, ou um email enviado. */
+export function CopyDetails({
+  text,
+  label = "Copiar a descrição e o local",
+  done = "Descrição e local copiados",
+}: {
+  text: string;
+  label?: string;
+  done?: string;
+}) {
   const [state, setState] = useState<"inicio" | "copiado" | "falhou">("inicio");
   const copy = async () => {
     try {
@@ -57,10 +65,10 @@ export function CopyDetails({ text }: { text: string }) {
     <div>
       <ActionButton variant="secondary" onClick={() => void copy()}>
         {state === "copiado" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-        {state === "copiado" ? "Copiado" : "Copiar a descrição e o local"}
+        {state === "copiado" ? "Copiado" : label}
       </ActionButton>
       <p className="sr-only" role="status">
-        {state === "copiado" ? "Descrição e local copiados" : ""}
+        {state === "copiado" ? done : ""}
       </p>
       {state === "falhou" ? (
         <p className="mt-2 whitespace-pre-wrap rounded-xl bg-secondary p-4 text-sm [overflow-wrap:anywhere]">

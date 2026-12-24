@@ -7,6 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { ConfirmDialog, type Confirmation } from "@/components/gestao/ConfirmDialog";
 import { useRefreshGestao } from "@/components/gestao/session";
 import { StateBadge } from "@/components/gestao/StateBadge";
+import { CopyDetails } from "@/components/vi/ExternalNotice";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StatusMessage } from "@/components/vi/StatusMessage";
 import { SummaryList } from "@/components/vi/SummaryList";
@@ -181,6 +182,23 @@ function ParticipationPage() {
                       <span className="text-destructive [overflow-wrap:anywhere]">
                         Por enviar{delivery.error ? `: ${delivery.error}` : ""}
                       </span>
+                    )}
+                    {delivery.message ? (
+                      <details className="mt-1">
+                        <summary className="flex min-h-[44px] cursor-pointer items-center font-semibold text-primary underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          {delivery.sentAt ? "Ver o email enviado" : "Ver o email que falhou"}
+                        </summary>
+                        <pre className="mb-3 mt-1 max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl border border-border bg-secondary p-4 font-sans text-sm [overflow-wrap:anywhere]">
+                          {delivery.message}
+                        </pre>
+                        <CopyDetails
+                          text={delivery.message}
+                          label="Copiar o texto"
+                          done="Texto do email copiado"
+                        />
+                      </details>
+                    ) : (
+                      <p className="mt-1 text-muted-foreground">O texto do email já foi apagado.</p>
                     )}
                   </li>
                 ))}

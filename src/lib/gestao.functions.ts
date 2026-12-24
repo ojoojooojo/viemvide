@@ -120,7 +120,14 @@ export type ParticipationDetail = ParticipationRow & {
   participantName: string | null;
   participantEmail: string | null;
   media: { url: string; type: string }[];
-  deliveries: { name: string; sentAt: string | null; error: string | null; copy: boolean }[];
+  deliveries: {
+    name: string;
+    sentAt: string | null;
+    error: string | null;
+    copy: boolean;
+    /** Texto do email, tal como seguiu. Vazio depois de apagados os dados pessoais. */
+    message: string | null;
+  }[];
 };
 
 export const getParticipation = createServerFn({ method: "POST" })
@@ -138,7 +145,7 @@ export const getParticipation = createServerFn({ method: "POST" })
         .order("created_at", { ascending: true }),
       client
         .from("occurrence_authorities")
-        .select("sent_at, status, last_error, authorities(name)")
+        .select("sent_at, status, last_error, message_copy, authorities(name)")
         .eq("occurrence_id", data.id),
     ]);
     if (occurrence.error || media.error || links.error) throw new Error(LOAD_FAILED);
@@ -172,6 +179,7 @@ export const getParticipation = createServerFn({ method: "POST" })
         sentAt: link.sent_at,
         error: link.last_error,
         copy: isCopyStatus(link.status),
+        message: link.message_copy,
       })),
     };
   });
