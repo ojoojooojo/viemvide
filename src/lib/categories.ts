@@ -230,7 +230,6 @@ const TREE = [
         id: "classificado",
         topic: "património classificado",
         label: "Monumento ou edifício classificado",
-        external: "ccdr",
       },
       { id: "ruina", topic: "edifícios em ruína", label: "Edifício em ruína ou em perigo de cair" },
     ],

@@ -16,7 +16,7 @@ export type External = {
   others: string[];
 };
 
-export type ExternalId = "e-redes" | "ip" | "meo" | "aaa" | "ccdr";
+export type ExternalId = "e-redes" | "ip" | "meo" | "aaa";
 
 export const EXTERNAL: Record<ExternalId, External> = {
   "e-redes": {
@@ -69,21 +69,6 @@ export const EXTERNAL: Record<ExternalId, External> = {
     others: [
       "Para outros assuntos: 808 500 510 ou geral@aguasdoaltoalentejo.pt.",
       "Morada: Praça da República, Edifício do Mercado Municipal, 1.º andar, 7400-232 Ponte de Sor.",
-    ],
-  },
-  ccdr: {
-    name: "CCDR Alentejo",
-    the: "a",
-    to: "à",
-    explanation:
-      "É a CCDR Alentejo que acompanha o património classificado. O seu site só indica contactos gerais, sem um próprio para denúncias de património.",
-    links: [
-      { url: "https://www.ccdr-a.gov.pt/app_on/", label: "Ir para os contactos da CCDR Alentejo" },
-    ],
-    phone: { number: "266 740 300", note: "geral, rede fixa nacional" },
-    others: [
-      "Por email: geral@ccdr-a.gov.pt.",
-      "Em Portalegre: Av. Pio XII, lote 8, 3.º, 7300-073 Portalegre.",
     ],
   },
 };
