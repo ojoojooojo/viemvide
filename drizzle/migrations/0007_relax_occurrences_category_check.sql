@@ -1,0 +1,2 @@
+ALTER TABLE public.occurrences DROP CONSTRAINT IF EXISTS occurrences_category_check;
+ALTER TABLE public.occurrences ADD CONSTRAINT occurrences_category_check CHECK (category ~ '^[a-z-]+(/[a-z-]+)*$' AND length(category) <= 100);

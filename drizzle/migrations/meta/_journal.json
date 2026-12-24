@@ -50,6 +50,13 @@
       "when": 1797975575106,
       "tag": "0006_apply_pending_hardening",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798070585833,
+      "tag": "0007_relax_occurrences_category_check",
+      "breakpoints": true
     }
   ]
 }
