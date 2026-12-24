@@ -296,16 +296,17 @@ export async function sendOccurrenceUpdateEmail(
 }
 
 export async function sendOccurrenceEmail(
-  to: string,
+  authority: { id: string; email: string },
   data: OccurrenceEmailData,
 ): Promise<SendResult> {
   const { subject, text, html } = buildOccurrenceMessage(data);
   return sendViaResend(
-    to,
+    authority.email,
     subject,
     text,
     html,
-    `${data.publicId}:${to}`,
+    // Pela entidade e não só pelo email: duas entidades podem ter o mesmo endereço
+    `${data.publicId}:${authority.id}:${authority.email}`,
     replyAddress(data.participantEmail),
   );
 }

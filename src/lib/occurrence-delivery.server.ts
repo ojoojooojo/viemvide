@@ -63,7 +63,7 @@ export async function deliverOccurrence(occurrenceId: string): Promise<DeliveryR
   let sentCount = recipients.filter((authority) => alreadySent.has(authority.id)).length;
   for (const authority of pending) {
     const isCopy = !recipients.includes(authority);
-    const result = await sendOccurrenceEmail(authority.email, {
+    const result = await sendOccurrenceEmail(authority, {
       publicId: occurrence.public_id,
       createdAt: occurrence.created_at,
       categoryLabel: categoryName(occurrence.category),
