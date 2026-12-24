@@ -19,6 +19,8 @@ type Node = {
   warning?: string;
   /** Segue para o SEPNA, uma linha nacional: precisa do sítio bem explicado. */
   sepna?: boolean;
+  /** Estacionamento: há também uma aplicação para a denúncia formal. */
+  parking?: boolean;
 };
 
 const ELECTRIC_WARNING =
@@ -121,7 +123,7 @@ const TREE = [
         id: "estacionamento",
         topic: "estacionamento abusivo",
         label: "Estacionamento abusivo",
-        external: "estacionamento",
+        parking: true,
       },
       { id: "abandonado", topic: "veículos abandonados", label: "Veículo abandonado" },
       {
@@ -245,6 +247,7 @@ export type CategoryNode = {
   external: ExternalId | undefined;
   warning: string | undefined;
   sepna: boolean;
+  parking: boolean;
 };
 
 const byId = new Map<string, CategoryNode>();
@@ -259,6 +262,7 @@ function build(node: Node, parent: string): CategoryNode {
     external: node.external,
     warning: node.warning,
     sepna: node.sepna ?? false,
+    parking: node.parking ?? false,
   };
   byId.set(id, built);
   return built;

@@ -16,7 +16,7 @@ export type External = {
   others: string[];
 };
 
-export type ExternalId = "e-redes" | "ip" | "meo" | "aaa" | "estacionamento" | "ccdr";
+export type ExternalId = "e-redes" | "ip" | "meo" | "aaa" | "ccdr";
 
 export const EXTERNAL: Record<ExternalId, External> = {
   "e-redes": {
@@ -69,28 +69,6 @@ export const EXTERNAL: Record<ExternalId, External> = {
     others: [
       "Para outros assuntos: 808 500 510 ou geral@aguasdoaltoalentejo.pt.",
       "Morada: Praça da República, Edifício do Mercado Municipal, 1.º andar, 7400-232 Ponte de Sor.",
-    ],
-  },
-  estacionamento: {
-    name: "GNR",
-    the: "a",
-    to: "à",
-    explanation:
-      "Uma denúncia de estacionamento leva a matrícula e o nome de quem a faz, dados que a êvi não pede. Há uma aplicação gratuita para isso, a Denúncia de Estacionamento: junta as fotografias, escreve a denúncia e prepara o envio à autoridade. Não é da êvi nem da GNR: foi criada por um cidadão.",
-    links: [
-      {
-        url: "https://play.google.com/store/apps/details?id=com.form.parking.violation",
-        label: "Instalar no Android",
-      },
-      {
-        url: "https://apps.apple.com/pt/app/den%C3%BAncia-estacionamento/id1560564781",
-        label: "Instalar no iPhone",
-      },
-    ],
-    phone: { number: "245 901 314", note: "posto da GNR de Castelo de Vide" },
-    others: [
-      "Se o veículo impede a passagem agora, ou se a aplicação não conseguir enviar, ligue para o posto. A versão para iPhone é de 2021 e tem queixas de falhas.",
-      "Na êvi, não escreva a matrícula: a descrição é pública.",
     ],
   },
   ccdr: {

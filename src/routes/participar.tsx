@@ -279,6 +279,7 @@ function ParticiparPage() {
 
   const warning = findCategory(category)?.warning;
   const sepna = findCategory(category)?.sepna ?? false;
+  const parking = findCategory(category)?.parking ?? false;
   const isLast = step === STEPS.length - 1;
 
   const findErrors = (): Partial<Record<ErrorField, string>> => {
@@ -374,6 +375,7 @@ function ParticiparPage() {
           ) : null}
 
           {sepna ? <SepnaNotice /> : null}
+          {parking ? <ParkingNotice /> : null}
 
           {wantsFollowUp ? (
             <FollowUpLink
@@ -494,6 +496,7 @@ function ParticiparPage() {
             />
             {warning ? <StatusMessage tone="erro" title={warning} /> : null}
             {sepna ? <SepnaNotice /> : null}
+            {parking ? <ParkingNotice /> : null}
             {external ? (
               <div className="space-y-4 rounded-xl border-2 border-primary p-4">
                 <h3 className="text-xl font-extrabold">
@@ -556,7 +559,9 @@ function ParticiparPage() {
             <MediaPicker media={media} />
 
             <p className="text-sm font-medium text-foreground">
-              Mostre só o problema: evite pessoas, matrículas e o interior de casas.
+              {parking
+                ? "Aqui a matrícula deve ver-se: a fotografia segue só para a GNR. Evite pessoas e o interior de casas."
+                : "Mostre só o problema: evite pessoas, matrículas e o interior de casas."}
             </p>
 
             <StatusMessage tone="info" title="As fotografias não são públicas">
@@ -732,6 +737,38 @@ function ParticiparPage() {
         )}
       </div>
     </PageShell>
+  );
+}
+
+/** O email avisa a GNR; a denúncia formal, identificada, faz-se na aplicação. */
+function ParkingNotice() {
+  return (
+    <StatusMessage tone="info" title="A êvi avisa o posto da GNR por email">
+      Se o veículo impede a passagem agora, ligue:{" "}
+      <a href="tel:+351245901314" className="font-semibold underline">
+        245 901 314
+      </a>
+      . Para fazer também uma denúncia formal, com o seu nome e a matrícula, há a aplicação gratuita
+      Denúncia de Estacionamento, para{" "}
+      <a
+        href="https://play.google.com/store/apps/details?id=com.form.parking.violation"
+        target="_blank"
+        rel="noreferrer"
+        className="font-semibold underline"
+      >
+        Android
+      </a>{" "}
+      e{" "}
+      <a
+        href="https://apps.apple.com/pt/app/den%C3%BAncia-estacionamento/id1560564781"
+        target="_blank"
+        rel="noreferrer"
+        className="font-semibold underline"
+      >
+        iPhone
+      </a>{" "}
+      (versão de 2021, com queixas de falhas). Não é da êvi nem da GNR: foi criada por um cidadão.
+    </StatusMessage>
   );
 }
 
