@@ -45,7 +45,9 @@ function PrivacidadePage() {
   return (
     <PageShell title="Privacidade" back={{ to: "/", label: "Início" }}>
       <h1 className="text-3xl font-extrabold text-foreground">Política de privacidade</h1>
-      <p className="mt-4 text-base leading-relaxed">A êvi é um projecto independente.</p>
+      <p className="mt-4 text-base leading-relaxed">
+        A êvi é um projecto independente, da responsabilidade da videvillage.
+      </p>
       <p className="mt-3 text-base leading-relaxed">
         Contacto: <ContactLink />. Não é um serviço da Câmara Municipal nem das Juntas de Freguesia.
       </p>
