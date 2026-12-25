@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 
+import { IN_TESTING } from "@/lib/site";
 import { PageShell } from "@/components/vi/PageShell";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StepCard } from "@/components/vi/StepProgress";
@@ -176,7 +177,15 @@ function OcorrenciaPage() {
         </div>
       ) : null}
 
-      {porEnviar ? (
+      {IN_TESTING ? (
+        <StatusMessage
+          tone="aviso"
+          title="Participação registada em modo de teste"
+          className="mt-6"
+        >
+          A entidade não a recebeu. Se o problema for real, contacte-a directamente.
+        </StatusMessage>
+      ) : porEnviar ? (
         <StatusMessage tone="aviso" title="Comunicação por enviar" className="mt-6">
           A participação está registada, mas ainda não chegou à entidade destinatária. A êvi volta a
           tentar.
@@ -190,12 +199,20 @@ function OcorrenciaPage() {
       {done ? (
         <StatusMessage
           tone={done.sent ? "sucesso" : "aviso"}
-          title={done.sent ? "Actualização enviada" : "Actualização por enviar"}
+          title={
+            !done.sent
+              ? "Actualização por enviar"
+              : IN_TESTING
+                ? "Actualização registada em modo de teste"
+                : "Actualização enviada"
+          }
           className="mt-6"
         >
-          {done.sent
-            ? "A sua declaração foi enviada directamente à entidade destinatária."
-            : "Não foi possível enviar a sua declaração à entidade. Tente novamente mais tarde."}
+          {done.sent && IN_TESTING
+            ? "A entidade não a recebeu."
+            : done.sent
+              ? "A sua declaração foi enviada directamente à entidade destinatária."
+              : "Não foi possível enviar a sua declaração à entidade. Tente novamente mais tarde."}
           {done.mediaFailed > 0 ? " Alguns ficheiros não puderam ser juntos." : ""}
         </StatusMessage>
       ) : null}

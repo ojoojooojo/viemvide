@@ -5,7 +5,7 @@ import { Check, Copy, Loader2 } from "lucide-react";
 import { z } from "zod";
 
 import { PageShell } from "@/components/vi/PageShell";
-import { canonical } from "@/lib/site";
+import { canonical, IN_TESTING } from "@/lib/site";
 import { ActionButton } from "@/components/vi/ActionButton";
 import { StepProgress, StepCard } from "@/components/vi/StepProgress";
 import { CategoryPicker } from "@/components/vi/CategoryPicker";
@@ -332,7 +332,7 @@ function ParticiparPage() {
   if (result) {
     return (
       <PageShell
-        title={result.emailSent ? "Participação enviada" : "Participação registada"}
+        title={result.emailSent && !IN_TESTING ? "Participação enviada" : "Participação registada"}
         back={{ to: "/", label: "Início" }}
       >
         <h1 className="sr-only">A sua participação foi registada</h1>
@@ -354,7 +354,11 @@ function ParticiparPage() {
             ]}
           />
 
-          {result.emailSent ? (
+          {IN_TESTING ? (
+            <StatusMessage tone="aviso" title="Participação registada em modo de teste">
+              A entidade não a recebeu. Se o problema for real, contacte-a directamente.
+            </StatusMessage>
+          ) : result.emailSent ? (
             <StatusMessage tone="sucesso" title="Comunicação enviada">
               A participação foi enviada directamente à entidade destinatária.
             </StatusMessage>
@@ -743,7 +747,14 @@ function ParticiparPage() {
 /** O email avisa a GNR; a denúncia formal, identificada, faz-se na aplicação. */
 function ParkingNotice() {
   return (
-    <StatusMessage tone="info" title="A êvi avisa o posto da GNR por email">
+    <StatusMessage
+      tone="info"
+      title={
+        IN_TESTING
+          ? "Em testes: o posto da GNR ainda não é avisado"
+          : "A êvi avisa o posto da GNR por email"
+      }
+    >
       Se o veículo impede a passagem agora, ligue:{" "}
       <a href="tel:+351245901314" className="font-semibold underline">
         245 901 314
