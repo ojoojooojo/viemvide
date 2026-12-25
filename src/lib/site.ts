@@ -7,3 +7,9 @@ export function canonical(path: string) {
 
 /** Contacto público da êvi. */
 export const CONTACT_EMAIL = "castelovidense@gmail.com";
+
+/**
+ * Faixa no topo de todas as páginas. Passar a false no dia em que os emails das
+ * entidades forem ligados.
+ */
+export const IN_TESTING: boolean = true;
